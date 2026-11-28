@@ -46,13 +46,13 @@ The web version needs no build step:
 python3 -m http.server -d www 8000
 ```
 
-To use Hokm rooms across phones on the same Wi-Fi, run the LAN host instead; it serves the same web app and adds the room API and local QR codes (the plain `http.server` command above only serves static files):
+To create a game room across phones on the same Wi-Fi, run the LAN host instead; it serves the same web app, room setup, join codes, and QR invitations. The plain `http.server` command above only serves static files. Room creation, joining, ready status, and bot seats are available; synchronized online gameplay is currently implemented only for Hokm:
 
 ```bash
 python3 tools/lan_server.py --port 8000
 ```
 
-Open the printed **LAN** address on the host phone/computer, then choose **QR room** in Hokm. Guests scan the room QR with their camera. Keep all phones on the same Wi-Fi, turn off router/AP client isolation for that guest network, and allow inbound TCP port 8000 on the host's private-network firewall. Do not forward this port from the public internet. Rooms live in memory and close after one hour without activity; no account or internet service is used.
+Open the printed **LAN** address on the host phone/computer, choose a game, then create a room. Guests scan its QR code or enter the room code. Keep all phones on the same Wi-Fi, turn off router/AP client isolation for that guest network, and allow inbound TCP port 8000 on the host's private-network firewall. Do not forward this port from the public internet. Rooms live in memory and close after one hour without activity; no account or internet service is used.
 
 For a clean browser with no progress or service worker cache left over from an earlier run, use `tools/dev.sh`. It serves the same files, opens Chrome with a throwaway profile that is deleted when you close it, and never writes into `www/`. `tools/dev.sh --seed` also skips the first-run welcome and adds invented demo state.
 

@@ -12,6 +12,7 @@ const CACHE = 'chogan-v' + self.APP_VERSION + (self.APP_BUILD ? '-' + self.APP_B
 const SHELL = [
   './',
   './index.html',
+  './room-setup.html',
   './version.js',
   './games.json',
   './manifest.webmanifest',

@@ -559,6 +559,13 @@
     setTimeout(function () { location.href = url; }, 90);
   }
 
+  function openRoomSetup(g) {
+    C.markNav();
+    try { sessionStorage.setItem(TAB_KEY, tab); } catch (e) { /* private mode */ }
+    C.feedback('tap');
+    location.href = 'room-setup.html?game=' + encodeURIComponent(g.id);
+  }
+
   function goGame(g, daily) {
     var input = el('input', {
       class: 'ch-field', type: 'text', maxlength: '24', autocomplete: 'nickname',
@@ -783,7 +790,7 @@
       var card = el('div', {
         class: 'ch-card ch-game ch-tap ch-enter ch-kbnav', tabindex: '0', role: 'link', 'aria-label': gname(g),
         style: { '--game': g.color, '--game-soft': g.soft, '--game-text-dark': C.textOnDark(g.color), 'animation-delay': (60 + Math.min(i, 12) * 55) + 'ms' },
-        onclick: function () { goGame(g); }
+        onclick: function () { openRoomSetup(g); }
       }, [
         el('div', { class: 'ch-game__icon' }, [el('img', { src: g.icon, alt: '', width: 62, height: 62, draggable: 'false' })]),
         el('div', { class: 'ch-game__body' }, [

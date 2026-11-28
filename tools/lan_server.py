@@ -15,9 +15,11 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1] / "www"
 ROOMS: dict[str, dict] = {}
+LOBBIES: dict[str, dict] = {}
 LOCK = threading.RLock()
 ROOM_TTL = 60 * 60
 WAITING_TTL = 15 * 60
+LOBBY_GAMES = {"backgammon": 2, "chess": 2, "hokm": 4, "ludo": 4, "snakes": 4, "pantomime": 4}
 
 
 def rank(card: int) -> int:
@@ -177,6 +179,34 @@ def room_public(room: dict, token: str) -> dict:
             "game": public_game}
 
 
+def lobby_public(lobby: dict, token: str) -> dict:
+    seat = next((i for i, p in enumerate(lobby["players"])
+                 if p and p.get("token") == token and not p.get("bot")), -1)
+    if seat < 0:
+        raise PermissionError("نشست این بازیکن معتبر نیست.")
+    now = time.time()
+    lobby["players"][seat]["seen"] = now
+    lobby["touched"] = now
+    return {
+        "code": lobby["code"], "game": lobby["game"], "capacity": lobby["capacity"],
+        "host": lobby["host"], "seat": seat, "status": lobby["status"],
+        "version": lobby["version"], "settings": lobby["settings"],
+        "players": [
+            {"seat": i, "name": p.get("name", "ربات"), "bot": bool(p.get("bot")),
+             "ready": bool(p.get("ready")), "online": bool(p.get("bot")) or now - p.get("seen", 0) < 12}
+            if p else {"seat": i, "name": "", "bot": False, "ready": False, "online": False}
+            for i, p in enumerate(lobby["players"])
+        ]
+    }
+
+
+def new_code(existing: dict[str, dict]) -> str:
+    code = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(4))
+    while code in existing:
+        code = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(4))
+    return code
+
+
 def qr_matrix(text: str) -> list[list[bool]]:
     """Encode one short LAN URL as QR version 4-L, using byte mode and mask 0."""
     data = text.encode("utf-8")
@@ -307,6 +337,19 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parts = urlsplit(self.path)
+        if parts.path == "/api/lobby":
+            query = parse_qs(parts.query)
+            code, token = query.get("code", [""])[0].upper(), query.get("token", [""])[0]
+            with LOCK:
+                lobby = LOBBIES.get(code)
+                if not lobby:
+                    self.send_json(404, {"error": "تالار پیدا نشد یا بسته شده است."})
+                    return
+                try:
+                    self.send_json(200, lobby_public(lobby, token))
+                except PermissionError as exc:
+                    self.send_json(403, {"error": str(exc)})
+            return
         if parts.path == "/api/qr.svg":
             try:
                 text = parse_qs(parts.query).get("text", [""])[0]
@@ -339,7 +382,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parts.path == "/api/info":
             origin = self.server.public_url or f"http://{lan_ip()}:{self.server.server_address[1]}"
-            self.send_json(200, {"join_base": origin.rstrip("/") + "/games/hokm/index.html?room="})
+            self.send_json(200, {"origin": origin.rstrip("/"),
+                                 "join_base": origin.rstrip("/") + "/games/hokm/index.html?room="})
             return
         root = Path(self.server.directory).resolve()
         path = (root / unquote(parts.path).lstrip("/")).resolve()
@@ -362,7 +406,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_POST(self) -> None:
-        if self.path != "/api/room":
+        route = urlsplit(self.path).path
+        if route not in ("/api/room", "/api/lobby"):
             self.send_json(404, {"error": "نشانی پیدا نشد."})
             return
         try:
@@ -378,6 +423,98 @@ class Handler(BaseHTTPRequestHandler):
                            if now - value["touched"] > (WAITING_TTL if value["status"] == "waiting" else ROOM_TTL)]
                 for old in expired:
                     del ROOMS[old]
+                old_lobbies = [code for code, value in LOBBIES.items()
+                               if now - value["touched"] > (WAITING_TTL if value["status"] == "waiting" else ROOM_TTL)]
+                for old in old_lobbies:
+                    del LOBBIES[old]
+                if route == "/api/lobby":
+                    if action == "create":
+                        game_id = str(body.get("game", ""))
+                        if game_id not in LOBBY_GAMES:
+                            raise ValueError("این بازی در فهرست بازی‌های تالار نیست.")
+                        code = new_code(LOBBIES)
+                        token = secrets.token_urlsafe(24)
+                        capacity = LOBBY_GAMES[game_id]
+                        settings = body.get("settings", {})
+                        if not isinstance(settings, dict):
+                            settings = {}
+                        lobby = {"code": code, "game": game_id, "capacity": capacity, "host": 0,
+                                 "players": [None] * capacity, "status": "waiting", "version": 1,
+                                 "settings": settings, "created": now, "touched": now}
+                        lobby["players"][0] = {"token": token, "name": name, "ready": False,
+                                               "seen": now, "bot": False}
+                        LOBBIES[code] = lobby
+                        self.send_json(201, {"token": token, "lobby": lobby_public(lobby, token)})
+                        return
+                    code = str(body.get("code", "")).upper()
+                    lobby = LOBBIES.get(code)
+                    if not lobby:
+                        self.send_json(404, {"error": "تالار پیدا نشد یا بسته شده است."})
+                        return
+                    if action == "join":
+                        token = str(body.get("token", ""))
+                        seat = next((i for i, p in enumerate(lobby["players"])
+                                     if p and p.get("token") == token and not p.get("bot")), -1) if token else -1
+                        if seat < 0:
+                            seat = next((i for i, p in enumerate(lobby["players"]) if p is None), -1)
+                            if seat < 0:
+                                self.send_json(409, {"error": "همه‌ی جایگاه‌های این تالار پر است."})
+                                return
+                            token = secrets.token_urlsafe(24)
+                            lobby["players"][seat] = {"token": token, "name": name, "ready": False,
+                                                       "seen": now, "bot": False}
+                            lobby["version"] += 1
+                        else:
+                            lobby["players"][seat].update({"name": name, "seen": now})
+                        lobby["touched"] = now
+                        self.send_json(200, {"token": token, "lobby": lobby_public(lobby, token)})
+                        return
+                    token = str(body.get("token", ""))
+                    seat = next((i for i, p in enumerate(lobby["players"])
+                                 if p and p.get("token") == token and not p.get("bot")), -1)
+                    if seat < 0:
+                        self.send_json(403, {"error": "نشست این بازیکن معتبر نیست."})
+                        return
+                    player = lobby["players"][seat]
+                    player["seen"] = now
+                    lobby["touched"] = now
+                    if action == "ready":
+                        player["ready"] = bool(body.get("ready"))
+                    elif action == "bot":
+                        if seat != lobby["host"]:
+                            raise PermissionError("فقط میزبان می‌تواند ربات اضافه کند.")
+                        empty = next((i for i, p in enumerate(lobby["players"]) if p is None), -1)
+                        if empty < 0:
+                            raise ValueError("جای خالی برای ربات نداریم.")
+                        lobby["players"][empty] = {"name": str(body.get("name", "ربات"))[:20],
+                                                  "ready": True, "seen": now, "bot": True}
+                    elif action == "settings":
+                        if seat != lobby["host"]:
+                            raise PermissionError("فقط میزبان می‌تواند تنظیمات بازی را عوض کند.")
+                        value = str(body.get("setup", "standard"))[:24]
+                        lobby["settings"] = {"setup": value}
+                    elif action == "start":
+                        if seat != lobby["host"]:
+                            raise PermissionError("فقط میزبان می‌تواند بازی را شروع کند.")
+                        humans = [p for p in lobby["players"] if p and not p.get("bot")]
+                        if lobby["status"] != "waiting" or not humans or not all(p.get("ready") for p in humans):
+                            raise ValueError("همه‌ی بازیکنان حاضر باید آماده باشند.")
+                        if any(p is None for p in lobby["players"]):
+                            raise ValueError("برای هر جای خالی یک بازیکن یا ربات اضافه کن.")
+                        lobby["status"] = "playing"
+                    elif action == "leave":
+                        lobby["players"][seat] = None
+                        if seat == lobby["host"]:
+                            lobby["host"] = next((i for i, p in enumerate(lobby["players"])
+                                                  if p and not p.get("bot")), 0)
+                    else:
+                        raise ValueError("این کار در تالار پشتیبانی نمی‌شود.")
+                    lobby["version"] += 1
+                    if action == "leave":
+                        self.send_json(200, {"ok": True})
+                    else:
+                        self.send_json(200, {"lobby": lobby_public(lobby, token)})
+                    return
                 if action == "create":
                     code = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(4))
                     while code in ROOMS:

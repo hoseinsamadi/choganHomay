@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EF">
+<title>تالار بازی — همای گیم</title>
+<link rel="stylesheet" href="lib/chogan.css">
+<script src="lib/early.js"></script>
+<style>
+  body { background: var(--c-bg); }
+  .rs-page { width: min(1220px, 100%); margin: 0 auto; padding: clamp(12px,3vw,28px); }
+  .rs-head { display:flex; align-items:center; gap:16px; margin:0 0 18px; }
+  .rs-back { border:0; background:transparent; color:var(--c-text-dim); font:inherit; cursor:pointer; padding:8px; }
+  .rs-brand { min-width:0; }
+  .rs-brand b { display:block; font-size:var(--fs-lg); }
+  .rs-brand span { color:var(--c-text-dim); font-size:var(--fs-sm); }
+  .rs-spacer { flex:1; }
+  .rs-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(280px,.95fr); gap:16px; }
+  .rs-panel { background:var(--c-surface); border:1px solid var(--c-line); border-radius:26px; padding:clamp(18px,3vw,30px); box-shadow:var(--sh-2); min-width:0; }
+  .rs-kicker { margin:0 0 10px; color:var(--c-text-dim); font-size:var(--fs-xs); font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+  .rs-title { margin:0; font-size:clamp(1.6rem,4vw,2rem); }
+  .rs-desc { color:var(--c-text-dim); line-height:1.8; max-width:58ch; }
+  .rs-tags { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 20px; }
+  .rs-tag { background:var(--c-surface-2); border-radius:999px; padding:7px 13px; font-size:var(--fs-xs); }
+  .rs-name { display:flex; align-items:center; gap:12px; margin:18px 0; }
+  .rs-avatar { width:52px; height:52px; border-radius:50%; display:grid; place-items:center; background:var(--game-soft,#eee); font-size:25px; }
+  .rs-input,.rs-select { min-width:0; min-height:48px; width:100%; padding:0 14px; border:1px solid var(--c-line); border-radius:14px; background:var(--c-surface-2); color:var(--c-text); font:inherit; }
+  .rs-slots { display:grid; gap:9px; margin:14px 0; }
+  .rs-slot { min-height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid var(--c-line); border-radius:17px; padding:10px 14px; }
+  .rs-slot--host { border-color:var(--game); }
+  .rs-slot--empty { border-style:dashed; color:var(--c-text-dim); }
+  .rs-slot__name { font-weight:750; }
+  .rs-slot__meta { display:flex; align-items:center; gap:7px; flex-wrap:wrap; color:var(--c-text-dim); font-size:var(--fs-xs); }
+  .rs-settings { display:grid; grid-template-columns:minmax(90px,1fr) minmax(170px,2fr); align-items:center; gap:12px; margin:14px 0; padding:12px 14px; background:var(--c-surface-2); border-radius:15px; }
+  .rs-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; margin-top:16px; }
+  .rs-btn { min-height:46px; padding:0 20px; border:1px solid var(--c-line); border-radius:999px; background:var(--c-surface); color:var(--c-text); font:inherit; font-weight:750; cursor:pointer; }
+  .rs-btn--primary { width:100%; border:0; background:var(--game,#D77C59); color:#fff; }
+  .rs-btn:disabled { opacity:.45; cursor:not-allowed; }
+  .rs-status { min-height:1.5em; text-align:center; color:var(--c-text-dim); font-size:var(--fs-sm); }
+  .rs-rules { width:100%; min-height:44px; border:1px solid var(--c-line); border-radius:999px; background:transparent; color:var(--c-text); font:inherit; cursor:pointer; }
+  .rs-qrbox { margin-top:14px; padding:16px; border-radius:18px; background:var(--c-surface-2); text-align:center; }
+  .rs-qr { display:block; width:min(50vw,190px); height:auto; margin:0 auto 10px; border-radius:12px; background:#fff; }
+  .rs-code { direction:ltr; font-size:1.5rem; font-weight:900; letter-spacing:.2em; }
+  .rs-faint { color:var(--c-text-dim); font-size:var(--fs-xs); }
+  .rs-join { display:flex; gap:8px; margin-top:14px; }
+  .rs-join .rs-input { text-transform:uppercase; direction:ltr; }
+  .rs-join .rs-btn { flex:0 0 auto; }
+  @media(max-width:760px) { .rs-grid { grid-template-columns:1fr; } .rs-panel { border-radius:21px; } }
+</style>
+</head>
+<body>
+<script src="version.js"></script>
+<script src="lib/chogan.js"></script>
+<main class="rs-page" id="page" aria-live="polite">
+  <header class="rs-head">
+    <button class="rs-back" id="back" type="button">← <span id="lobbyLabel">Lobby</span></button>
+    <div class="rs-brand"><b id="brand">Homay Game</b><span id="crumb"></span></div>
+    <span class="rs-spacer"></span>
+    <span class="ch-badge" id="roomShort"></span>
+  </header>
+  <div class="rs-grid">
+    <section class="rs-panel" id="setupPanel">
+      <p class="rs-kicker" id="kicker">Room setup</p>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px">
+        <div><h1 class="rs-title" id="gameTitle">…</h1><p class="rs-desc" id="gameDesc"></p></div>
+        <div class="rs-tags" id="tags"></div>
+      </div>
+      <label class="rs-name" for="playerName">
+        <span class="rs-avatar" id="avatar">🙂</span>
+        <input class="rs-input" id="playerName" maxlength="20" autocomplete="nickname" placeholder="Player name" required>
+      </label>
+      <div class="rs-slots" id="slots"></div>
+      <div class="rs-settings"><b id="settingsLabel">Game Settings</b><select class="rs-select" id="settingSelect"></select></div>
+      <div class="rs-actions" id="roomActions">
+        <button class="rs-btn" id="readyBtn" type="button" disabled>Ready</button>
+        <button class="rs-btn" id="botBtn" type="button" disabled>Add Bot</button>
+        <button class="rs-btn rs-btn--primary" id="startBtn" type="button" disabled>Start Game</button>
+      </div>
+      <p class="rs-status" id="status"></p>
+      <div class="rs-actions" id="initialActions">
+        <button class="rs-btn rs-btn--primary" id="createBtn" type="button">Create room</button>
+      </div>
+      <div class="rs-join" id="joinRow">
+        <input class="rs-input" id="joinCode" maxlength="4" placeholder="Room code" aria-label="Room code">
+        <button class="rs-btn" id="joinBtn" type="button">Join</button>
+      </div>
+    </section>
+    <aside class="rs-panel">
+      <button class="rs-rules" id="rulesBtn" type="button">Rules</button>
+      <div class="rs-qrbox" id="qrbox">
+        <p class="rs-faint" id="qrHint">Create or join a room to show its QR code.</p>
+      </div>
+      <div class="rs-actions" id="shareActions" hidden>
+        <button class="rs-btn" id="shareBtn" type="button">Share link</button>
+      </div>
+    </aside>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var C = window.Chogan, params = new URLSearchParams(location.search);
+  var gameId = params.get('game') || '', invite = (params.get('room') || '').toUpperCase();
+  var locale = 'fa', game = null, room = null, token = '', pollTimer = 0, busy = false, launched = false;
+  var roomOrigin = location.origin;
+  var byId = function (id) { return document.getElementById(id); };
+  var word = function (fa, en) { return locale === 'fa' ? fa : en; };
+  var $name = byId('playerName'), $code = byId('joinCode');
+  function api(url, body) {
+    return fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (v) { if (!r.ok) throw new Error(v.error || 'Request failed'); return v; }); });
+  }
+  function saveName() {
+    var name = $name.value.trim().slice(0, 20);
+    if (!name) { $name.focus(); $name.setCustomValidity(word('نام مستعار را بنویس.', 'Enter a nickname.')); $name.reportValidity(); return ''; }
+    $name.setCustomValidity(''); C.state.profile.name = name; C.store.set('profile', C.state.profile); return name;
+  }
+  function settingsOptions() {
+    var sets = {
+      hokm: [[3, '۳ امتیاز', '3 points'], [7, '۷ امتیاز', '7 points']],
+      chess: [['casual', 'بازی دوستانه', 'Casual game'], ['rapid', 'سریع', 'Rapid']],
+      backgammon: [[3, 'تا ۳ امتیاز', 'First to 3'], [5, 'تا ۵ امتیاز', 'First to 5'], [7, 'تا ۷ امتیاز', 'First to 7']],
+      ludo: [['quick', 'سریع · ۲ مهره', 'Quick · 2 tokens'], ['full', 'کامل · ۴ مهره', 'Full · 4 tokens']],
+      snakes: [['standard', 'قانون عادی', 'Standard rules'], ['exact', 'رسیدن دقیق به ۱۰۰', 'Exact finish']],
+      pantomime: [['60', '۶۰ ثانیه برای هر نوبت', '60 seconds per turn']]
+    };
+    var opts = sets[gameId] || [['standard', 'عادی', 'Standard']];
+    byId('settingSelect').innerHTML = '';
+    opts.forEach(function (o) { var option = document.createElement('option'); option.value = o[0]; option.textContent = locale === 'fa' ? o[1] : o[2]; byId('settingSelect').appendChild(option); });
+  }
+  function fillGame(data) {
+    game = (data.games || []).filter(function (g) { return g.id === gameId; })[0];
+    if (!game) { byId('gameTitle').textContent = word('بازی پیدا نشد', 'Game not found'); return; }
+    var name = game.name[locale] || game.name.en || game.name.fa;
+    document.documentElement.lang = locale; document.documentElement.dir = locale === 'fa' ? 'rtl' : 'ltr';
+    byId('brand').textContent = C.t('appName'); byId('crumb').textContent = name + (invite ? ' · ' + word('تالار ', 'Room ') + invite : '');
+    byId('gameTitle').textContent = name;
+    byId('gameDesc').textContent = game.summary[locale] || game.summary.en || game.summary.fa;
+    byId('gameTitle').style.setProperty('--game', game.color); byId('setupPanel').style.setProperty('--game', game.color); byId('setupPanel').style.setProperty('--game-soft', game.soft);
+    byId('lobbyLabel').textContent = word('بازگشت به بازی‌ها', 'Lobby');
+    byId('kicker').textContent = word('آماده‌سازی تالار', 'Room setup');
+    byId('settingsLabel').textContent = word('تنظیمات بازی', 'Game settings');
+    byId('playerName').placeholder = word('اسم مستعار', 'Nickname');
+    byId('createBtn').textContent = word('ساخت تالار', 'Create room');
+    byId('joinBtn').textContent = word('پیوستن', 'Join'); byId('readyBtn').textContent = word('آماده‌ام', 'Ready');
+    byId('botBtn').textContent = word('افزودن ربات', 'Add Bot'); byId('startBtn').textContent = word('شروع بازی', 'Start Game');
+    byId('rulesBtn').textContent = word('قوانین', 'Rules'); byId('shareBtn').textContent = word('هم‌رسانی پیوند', 'Share link');
+    byId('joinCode').placeholder = word('کد تالار', 'Room code');
+    byId('qrHint').textContent = word('برای دیدن QR یک تالار بساز یا به تالاری بپیوند.', 'Create or join a room to show its QR code.');
+    var maximum = game.people || 2, duration = ({ chess: 15, backgammon: 20, hokm: 30, ludo: 25, snakes: 15, pantomime: 15 })[gameId] || 20;
+    byId('tags').innerHTML = '';
+    [word('گروهی', 'Party'), (maximum === 2 ? '2' : '2–' + maximum) + ' ' + word('بازیکن', 'players'), '~' + duration + ' ' + word('دقیقه', 'min')].forEach(function (s) { var tag = document.createElement('span'); tag.className = 'rs-tag'; tag.textContent = s; byId('tags').appendChild(tag); });
+    settingsOptions();
+    $name.value = C.state.profile.name || '';
+    if (invite) $code.value = invite;
+    renderPreview();
+  }
+  function renderPreview() {
+    if (room || !game) return;
+    var slots = byId('slots'); slots.innerHTML = '';
+    var capacity = game.people || 2;
+    for (var i = 0; i < capacity; i++) {
+      var row = document.createElement('div'); row.className = 'rs-slot' + (i === 0 ? ' rs-slot--host' : ' rs-slot--empty');
+      var left = document.createElement('div'); left.innerHTML = '<div class="rs-slot__name"></div><div class="rs-slot__meta"></div>';
+      left.querySelector('.rs-slot__name').textContent = i === 0 ? (($name.value.trim() || word('بازیکن ۱', 'Player 1')) + ' (' + word('تو', 'You') + ')') : (word('منتظر بازیکن', 'Waiting for player') + ' ' + (i + 1));
+      left.querySelector('.rs-slot__meta').textContent = i === 0 ? word('میزبان · آماده نیست', 'Host · Not ready') : '';
+      var badge = document.createElement('span'); badge.className = 'ch-badge'; badge.textContent = i === 0 ? '👑' : String(i + 1);
+      row.appendChild(left); row.appendChild(badge); slots.appendChild(row);
+    }
+  }
+  function rememberRoom() { try { sessionStorage.setItem('homay.lobby.' + room.code, token); } catch (_) {} }
+  function roomUrl() { return roomOrigin + location.pathname + '?game=' + encodeURIComponent(gameId) + '&room=' + encodeURIComponent(room.code); }
+  function receive(next) {
+    room = next;
+    byId('crumb').textContent = (game.name[locale] || game.name.en) + ' · ' + word('تالار ', 'Room ') + room.code;
+    byId('initialActions').hidden = true; byId('joinRow').hidden = true; $name.disabled = true;
+    byId('readyBtn').disabled = false; byId('botBtn').disabled = room.seat !== room.host || room.players.every(function (p) { return !!p.name; });
+    var ready = room.players[room.seat].ready;
+    byId('readyBtn').textContent = ready ? word('لغو آمادگی', 'Not ready') : word('آماده‌ام', 'Ready');
+    var slots = byId('slots'); slots.innerHTML = '';
+    room.players.forEach(function (p) {
+      var row = document.createElement('div'); row.className = 'rs-slot' + (p.seat === room.host ? ' rs-slot--host' : '') + (!p.name ? ' rs-slot--empty' : '');
+      var left = document.createElement('div'); left.innerHTML = '<div class="rs-slot__name"></div><div class="rs-slot__meta"></div>';
+      left.querySelector('.rs-slot__name').textContent = p.name ? (p.name + (p.seat === room.seat ? ' (' + word('تو', 'You') + ')' : '')) : (word('منتظر بازیکن', 'Waiting for player') + ' ' + (p.seat + 1));
+      left.querySelector('.rs-slot__meta').textContent = p.name ? [p.seat === room.host ? word('میزبان', 'Host') : '', p.bot ? word('ربات', 'Bot') : (p.ready ? word('آماده', 'Ready') : word('آماده نیست', 'Not ready'))].filter(Boolean).join(' · ') : '';
+      var state = document.createElement('span'); state.className = 'ch-badge'; state.textContent = p.name ? (p.bot || p.online ? word('وصل', 'Online') : word('قطع', 'Offline')) : String(p.seat + 1);
+      row.appendChild(left); row.appendChild(state); slots.appendChild(row);
+    });
+    var link = roomUrl();
+    byId('qrbox').innerHTML = '';
+    var qr = document.createElement('img'); qr.className = 'rs-qr'; qr.alt = word('کد QR پیوستن به تالار', 'Room QR code'); qr.src = '/api/qr.svg?text=' + encodeURIComponent(link);
+    var code = document.createElement('div'); code.className = 'rs-code'; code.textContent = room.code;
+    var hint = document.createElement('p'); hint.className = 'rs-faint'; hint.textContent = word('QR را اسکن کن یا کد را وارد کن تا به تالار بپیوندی.', 'Scan to join or enter the room code.');
+    byId('qrbox').appendChild(qr); byId('qrbox').appendChild(code); byId('qrbox').appendChild(hint);
+    byId('shareActions').hidden = false;
+    var allFilled = room.players.every(function (p) { return !!p.name; });
+    var allReady = room.players.every(function (p) { return p.bot || p.ready; });
+    byId('startBtn').disabled = room.seat !== room.host || !allFilled || !allReady || room.status !== 'waiting';
+    byId('status').textContent = room.status === 'playing' ? word('تالار آماده است.', 'Room is ready.') : word('منتظر آماده‌شدن بازیکنان هستیم…', 'Waiting for everyone to ready up…');
+    if (room.status === 'playing' && !launched) { launched = true; setTimeout(launchGame, 180); }
+  }
+  function post(action, extra) {
+    if (!room || busy) return Promise.resolve(); busy = true;
+    return api('/api/lobby', Object.assign({ action: action, code: room.code, token: token }, extra || {}))
+      .then(function (r) { if (r.lobby) receive(r.lobby); return r; })
+      .catch(function (e) { byId('status').textContent = e.message; })
+      .finally(function () { busy = false; });
+  }
+  function storeName() { var name = saveName(); if (name) return name; throw new Error(word('اسم مستعار را بنویس.', 'Enter a nickname.')); }
+  function createRoom() {
+    var name; try { name = storeName(); } catch (e) { return; }
+    api('/api/lobby', { action: 'create', game: gameId, name: name, settings: { setup: byId('settingSelect').value } })
+      .then(function (r) { token = r.token; receive(r.lobby); rememberRoom(); poll(); })
+      .catch(function (e) { byId('status').textContent = e.message; });
+  }
+  function joinRoom(code, savedToken) {
+    var name; try { name = savedToken || token ? ($name.value.trim() || C.state.profile.name || '') : storeName(); } catch (e) { return; }
+    api('/api/lobby', { action: 'join', code: code, name: name, token: savedToken || token })
+      .then(function (r) { token = r.token; receive(r.lobby); rememberRoom(); poll(); })
+      .catch(function (e) { byId('status').textContent = e.message; });
+  }
+  function poll() {
+    clearTimeout(pollTimer); if (!room || !token || room.status !== 'waiting') return;
+    api('/api/lobby?code=' + encodeURIComponent(room.code) + '&token=' + encodeURIComponent(token))
+      .then(function (r) { receive(r); })
+      .catch(function (e) { byId('status').textContent = e.message; })
+      .finally(function () { if (room && room.status === 'waiting') pollTimer = setTimeout(poll, document.hidden ? 3000 : 1100); });
+  }
+  function launchGame() {
+    var url = './' + game.path;
+    location.href = url + '?lobby=' + encodeURIComponent(room.code) + '&seat=' + room.seat + '&token=' + encodeURIComponent(token);
+  }
+  function leave() {
+    clearTimeout(pollTimer);
+    if (room && token) api('/api/lobby', { action: 'leave', code: room.code, token: token }).catch(function () {}).finally(function () { location.href = './'; });
+    else location.href = './';
+  }
+  function init() {
+    C.boot({ sw: false }); locale = C.state.settings.lang || 'fa';
+    fetch('games.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      fillGame(d); if (!game) return;
+      byId('back').addEventListener('click', leave);
+      byId('createBtn').addEventListener('click', createRoom);
+      byId('joinBtn').addEventListener('click', function () { joinRoom($code.value.trim().toUpperCase(), ''); });
+      byId('settingSelect').addEventListener('change', function () { if (room && room.seat === room.host) post('settings', { setup: byId('settingSelect').value }); });
+      $name.addEventListener('input', renderPreview);
+      byId('readyBtn').addEventListener('click', function () { post('ready', { ready: !room.players[room.seat].ready }); });
+      byId('botBtn').addEventListener('click', function () { post('bot', { name: word('ربات', 'Bot') }); });
+      byId('startBtn').addEventListener('click', function () { post('start'); });
+      byId('rulesBtn').addEventListener('click', function () { C.ui.modal({ title: word('قوانین ', 'Rules · ') + (game.name[locale] || game.name.en), body: [game.summary[locale] || game.summary.en || game.summary.fa], actions: [{ label: C.t('done'), kind: 'primary' }] }); });
+      byId('shareBtn').addEventListener('click', function () {
+        var url = roomUrl();
+        if (navigator.share) navigator.share({ title: game.name[locale] || game.name.en, url: url }).catch(function () {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { byId('status').textContent = word('پیوند تالار کپی شد.', 'Room link copied.'); });
+      });
+      api('/api/info').then(function (info) { if (info.origin) roomOrigin = info.origin.replace(/\/$/, ''); }).catch(function () {});
+      if (invite) {
+        var stored = ''; try { stored = sessionStorage.getItem('homay.lobby.' + invite) || ''; } catch (_) {}
+        if (stored) joinRoom(invite, stored);
+      }
+    }).catch(function () { byId('gameTitle').textContent = 'همای گیم'; byId('status').textContent = word('فهرست بازی‌ها بار نشد.', 'Could not load the game list.'); });
+  }
+  init();
+})();
+</script>
+</body>
+</html>
