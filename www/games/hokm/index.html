@@ -56,8 +56,35 @@
   .hk-tcard[disabled] { opacity: 1; cursor: default; }
   /* Your hand in up to two rows of seven, no overlap: overlapped, a phone showed only a
      26px strip of each card and a tap on its middle hit the next one */
-  .hk-hand { direction: ltr; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding-top: 12px;
-    min-height: calc((var(--pw, 56px) * 1.4) * 2 + 18px); align-content: flex-start; }
+  .hk-hand { direction: ltr; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; padding: 12px 4px 6px;
+    min-height: calc((var(--pw, 64px) * 1.4) * 3 + 22px); align-content: flex-start; }
+  .hk-hand .ch-pcard__r { top: 5px; right: 6px; font-size: calc(var(--pw) * .27); font-weight: 800; }
+  .hk-hand .ch-pcard__s { font-size: calc(var(--pw) * .44); }
+  .hk-pass { width: min(100%, 420px); padding: var(--s-4); border: 1px solid var(--c-line); border-radius: var(--r-lg); background: var(--c-surface); text-align: center; box-shadow: var(--sh-1); }
+  .hk-pass[hidden] { display: none; }
+  .hk-pass__title { margin: 0 0 var(--s-2); font-size: var(--fs-lg); }
+  .hk-pass__text { color: var(--c-text-dim); margin: 0 0 var(--s-3); }
+  .hk-pass__button { min-height: 48px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-md); background: var(--game); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+  .hk-room { width: 100%; max-width: 760px; margin: 0 auto; display: grid; gap: var(--s-3); }
+  .hk-room-card { padding: clamp(16px,4vw,28px); border: 1px solid var(--c-line); border-radius: var(--r-lg); background: var(--c-surface); box-shadow: var(--sh-1); }
+  .hk-room-card h2 { margin: 0 0 var(--s-2); }
+  .hk-room-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+  .hk-room-input { min-height: 48px; max-width: 100%; padding: 0 14px; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-surface); color: var(--c-text); font: inherit; }
+  .hk-room-button { min-height: 48px; padding: 0 18px; border: 0; border-radius: var(--r-md); background: var(--game); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+  .hk-room-button:disabled { opacity: .45; cursor: not-allowed; }
+  .hk-room-button--quiet { background: var(--c-surface-2); color: var(--c-text); }
+  .hk-room-code { font-size: clamp(2rem,8vw,3rem); font-weight: 900; letter-spacing: .16em; direction: ltr; text-align: center; }
+  .hk-room-qr { display: block; width: min(64vw,260px); height: auto; margin: var(--s-3) auto; border-radius: 12px; background: white; }
+  .hk-room-players { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--s-2); margin-top: var(--s-3); }
+  .hk-room-player { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; background: var(--c-surface-2); border-radius: var(--r-md); }
+  .hk-room-player--empty { color: var(--c-text-dim); border: 1px dashed var(--c-line); }
+  .hk-room-status { min-height: 1.5em; color: var(--c-text-dim); }
+  .hk-room-table { direction: ltr; display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; min-height: 120px; align-items: center; justify-items: center; padding: 12px; background: var(--c-surface-2); border-radius: var(--r-lg); }
+  .hk-room-table .ch-pcard { --pw: clamp(48px,16vw,72px); }
+  .hk-room-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; padding: 10px 0; direction: ltr; }
+  .hk-room-hand .ch-pcard { --pw: clamp(48px,17vw,74px); }
+  .hk-room-hand .ch-pcard__r { top: 5px; right: 6px; font-size: calc(var(--pw) * .27); font-weight: 800; }
+  .hk-room-hand .ch-pcard__s { font-size: calc(var(--pw) * .44); }
   .hk-card--ok { transform: translateY(-10px); }
   .hk-card--no { filter: brightness(.82) saturate(.6); }
   .hk-card--cur { outline: 2px dashed var(--game); outline-offset: 2px; }
@@ -76,6 +103,7 @@
 <body>
 <script src="../../version.js"></script>
 <script src="../../lib/chogan.js"></script>
+<script src="../../lib/hokm-room.js"></script>
 
 <script>
 /* ==== ENGINE START ==== */
@@ -306,8 +334,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
         trump: 'حکم', hakem: 'حاکم', chooseTrump: 'حکم را انتخاب کن', chooseSub: 'تو حاکمی. با این پنج کارت، خال حکم را انتخاب کن.',
         yourTurn: 'نوبت توست', thinking: 'نوبت {n}…', trumpBy: 'حکم: {s} (حاکم: {n})',
         handUs: 'این دست مال ما شد', handThem: 'این دست مال حریف شد', kot: 'کُت!', hakemKot: 'کُتِ حاکم!',
-        nextHand: 'دست بعد', matchTo: 'تا {n}', newMatch: 'بازی تازه', dailyHk: 'حکم روزانه', vsHard: 'مقابل حریف سخت',
-        tricks: 'دست', points: 'امتیاز', handN: 'دست {n}', hand: 'دست تو', table: 'وسط میز',
+        nextHand: 'دست بعد', matchTo: 'تا {n}', newMatch: 'بازی تازه', dailyHk: 'حکم روزانه', vsHard: 'مقابل حریف سخت', aiMode: 'مقابل ربات', localMode: '۴ نفره روی یک گوشی', playerN: 'بازیکن {n}', passTo: 'گوشی را به {n} بده', continueTurn: 'آماده‌ام؛ کارت‌ها را نشان بده',
+        tricks: 'دست', points: 'امتیاز', handN: 'دست {n}', hand: 'وسط میز', table: 'وسط میز', room: 'اتاق QR',
         mustFollow: 'باید هم‌خال بازی کنی', playKey: 'بازی کارت انتخاب‌شده', moveKey: 'جابه‌جایی بین کارت‌ها', suitKey: 'انتخاب حکم',
         rules: 'چهار نفر در دو تیم؛ یارت روبه‌رویت می‌نشیند. حاکم با دیدن پنج کارت اول خال حکم را تعیین می‌کند و دست اول را بازی می‌کند. هر کس باید هم‌خال کارت اول بازی کند، اگر ندارد هر کارتی، از جمله حکم. بالاترین حکم، وگرنه بالاترین کارت هم‌خال، دست را می‌برد؛ آس از همه بالاتر است. تیمی که زودتر هفت دست ببرد امتیاز می‌گیرد: یک امتیاز، کُت (هفت به صفر) دو امتیاز، و اگر تیم حاکم کُت شود سه امتیاز. اگر تیم حاکم ببازد، حاکمی به نفر بعد می‌رسد.',
         tutTitle0: 'نوبت تو', tutText0: 'اگر حاکم باشی، اول خال حکم را از پنج کارتت انتخاب کن. وقتی نوبتت شد، روی یک کارت بزن تا بازی شود.',
@@ -320,8 +348,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
         trump: 'Trump', hakem: 'Hakem', chooseTrump: 'Choose trump', chooseSub: 'You are the hakem. From these five cards, choose the trump suit.',
         yourTurn: 'Your turn', thinking: '{n} to play…', trumpBy: 'Trump: {s} (hakem: {n})',
         handUs: 'This hand is ours', handThem: 'This hand went to them', kot: 'Kot!', hakemKot: 'Hakem kot!',
-        nextHand: 'Next hand', matchTo: 'To {n}', newMatch: 'New match', dailyHk: 'Daily hokm', vsHard: 'Against the hard AI',
-        tricks: 'Tricks', points: 'Points', handN: 'Hand {n}', hand: 'Your hand', table: 'Table',
+        nextHand: 'Next hand', matchTo: 'To {n}', newMatch: 'New match', dailyHk: 'Daily hokm', vsHard: 'Against the hard AI', aiMode: 'Play against bots', localMode: 'Four players, one phone', playerN: 'Player {n}', passTo: 'Pass the phone to {n}', continueTurn: 'I’m ready; show the cards',
+        tricks: 'Tricks', points: 'Points', handN: 'Hand {n}', hand: 'Your hand', table: 'Table', room: 'QR room',
         mustFollow: 'You must follow suit', playKey: 'Play the chosen card', moveKey: 'Move between cards', suitKey: 'Choose trump',
         rules: 'Four players in two teams; your partner sits opposite. The hakem sees the first five cards, names the trump suit and leads the first trick. Everyone must follow the suit led; with none, any card may be played, trump included. The highest trump, otherwise the highest card of the suit led, takes the trick; aces are high. The first team to take seven tricks scores: one point, two for a kot (seven to nothing), three if the hakem\'s own team is shut out. If the hakem\'s team loses, the next player becomes hakem.',
         tutTitle0: 'Your turn', tutText0: 'If you are the hakem, first pick the trump suit from your five cards. When it is your turn, tap a card to play it.',
@@ -334,7 +362,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
         trump: 'Kozzer', hakem: 'Hakem', chooseTrump: 'Wybierz kozera', chooseSub: 'Jesteś hakemem. Wybierz kolor atutowy (kozera) spośród tych pięciu kart.',
         yourTurn: 'Twoja kolej', thinking: 'Ruch gracza {n}…', trumpBy: 'Kozer: {s} (hakem: {n})',
         handUs: 'To rozdanie należy do nas', handThem: 'To rozdanie wędruje do nich', kot: 'Kot!', hakemKot: 'Hakem kot!',
-        nextHand: 'Następne rozdanie', matchTo: 'Gra do {n}', newMatch: 'Nowy mecz', dailyHk: 'Codzienny Hokm', vsHard: 'Przeciwko trudnemu AI',
+        nextHand: 'Następne rozdanie', matchTo: 'Gra do {n}', newMatch: 'Nowy mecz', dailyHk: 'Codzienny Hokm', vsHard: 'Przeciwko trudnemu AI', aiMode: 'Przeciw botom', localMode: 'Czterech graczy, jeden telefon', playerN: 'Gracz {n}', passTo: 'Podaj telefon: {n}', continueTurn: 'Gotowe, pokaż karty',
         tricks: 'Lewy', points: 'Punkty', handN: 'Rozdanie {n}', hand: 'Twoja ręka', table: 'Stół',
         mustFollow: 'Musisz dorzucić do koloru', playKey: 'Zagraj wybraną kartę', moveKey: 'Ruch między kartami', suitKey: 'Wybierz kozera',
         rules: 'Czterech graczy w dwóch zespołach; Twój partner siedzi naprzeciwko. Hakem widzi pierwsze pięć kart, wybiera kolor atutowy (kozera) i rozpoczyna pierwszą lewę. Każdy musi dorzucić do koloru wyjściowego; jeśli go nie ma, można zagrać dowolną kartę, w tym kozera. Lewę przejmuje najwyższy kozer, a w przypadku jego braku – najwyższa karta w kolorze wyjściowym; asy są najwyższe. Pierwsza drużyna, która zdobędzie siedem lew, punktuje – jeden punkt za zwykłe rozdanie, dwa punkty za kota (siedem do zera), trzy punkty, jeśli drużyna hakema przegra do zera. Jeśli drużyna hakema przegra rozdanie, kolejny gracz zostaje hakemem.',
@@ -348,7 +376,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
         trump: 'Atout', hakem: 'Hakem', chooseTrump: 'Choisis l’atout', chooseSub: 'Tu es le hakem. Avec ces cinq cartes, choisis la couleur d’atout.',
         yourTurn: 'À toi', thinking: 'À {n} de jouer…', trumpBy: 'Atout : {s} (hakem : {n})',
         handUs: 'Cette donne est pour nous', handThem: 'Cette donne est pour eux', kot: 'Kot !', hakemKot: 'Kot du hakem !',
-        nextHand: 'Donne suivante', matchTo: 'En {n}', newMatch: 'Nouvelle partie', dailyHk: 'Hokm du jour', vsHard: 'Contre l’IA difficile',
+        nextHand: 'Donne suivante', matchTo: 'En {n}', newMatch: 'Nouvelle partie', dailyHk: 'Hokm du jour', vsHard: 'Contre l’IA difficile', aiMode: 'Contre les bots', localMode: 'Quatre joueurs, un téléphone', playerN: 'Joueur {n}', passTo: 'Passe le téléphone à {n}', continueTurn: 'Prêt, montrer les cartes',
         tricks: 'Plis', points: 'Points', handN: 'Donne {n}', hand: 'Ta main', table: 'Table',
         mustFollow: 'Tu dois fournir la couleur', playKey: 'Jouer la carte choisie', moveKey: 'Passer d’une carte à l’autre', suitKey: 'Choisir l’atout',
         rules: 'Quatre joueurs en deux équipes ; ton partenaire est en face. Le hakem voit les cinq premières cartes, annonce la couleur d’atout et entame le premier pli. Chacun doit fournir la couleur demandée ; sinon, n’importe quelle carte peut être jouée, atout compris. Le plus gros atout, sinon la plus haute carte de la couleur demandée, remporte le pli ; l’as est la plus forte. La première équipe à sept plis marque : un point, deux pour un kot (sept à zéro), trois si l’équipe du hakem est blanchie. Si l’équipe du hakem perd, le joueur suivant devient hakem.',
@@ -362,7 +390,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
         trump: 'الحكم', hakem: 'الحاكم', chooseTrump: 'اختر الحكم', chooseSub: 'أنت الحاكم. من هذه الأوراق الخمس، اختر نوع الحكم.',
         yourTurn: 'دورك', thinking: 'دور {n}…', trumpBy: 'الحكم: {s} (الحاكم: {n})',
         handUs: 'هذه الجولة لنا', handThem: 'ذهبت هذه الجولة لهم', kot: 'كوت!', hakemKot: 'كوت الحاكم!',
-        nextHand: 'الجولة التالية', matchTo: 'حتى {n}', newMatch: 'مباراة جديدة', dailyHk: 'حُكم اليومي', vsHard: 'ضد الروبوت الصعب',
+        nextHand: 'الجولة التالية', matchTo: 'حتى {n}', newMatch: 'مباراة جديدة', dailyHk: 'حُكم اليومي', vsHard: 'ضد الروبوت الصعب', aiMode: 'ضد الروبوتات', localMode: 'أربعة لاعبين على هاتف واحد', playerN: 'اللاعب {n}', passTo: 'أعط الهاتف إلى {n}', continueTurn: 'أنا مستعد؛ أظهر الأوراق',
         tricks: 'الأكلات', points: 'النقاط', handN: 'الجولة {n}', hand: 'أوراقك', table: 'الطاولة',
         mustFollow: 'يجب أن تلعب من النوع نفسه', playKey: 'العب الورقة المختارة', moveKey: 'التنقل بين الأوراق', suitKey: 'اختر الحكم',
         rules: 'أربعة لاعبين في فريقين؛ وشريكك يجلس مقابلك. يرى الحاكم أول خمس أوراق، ويسمّي نوع الحكم ويبدأ الأكلة الأولى. على الجميع اللعب من النوع المفتوح؛ ومن لا يملكه يلعب أي ورقة، ومنها الحكم. أعلى ورقة حكم، وإلا فأعلى ورقة من النوع المفتوح، تأخذ الأكلة؛ والآس هو الأعلى. أول فريق يأخذ سبع أكلات يسجل: نقطة واحدة، ونقطتان للكوت (سبع مقابل لا شيء)، وثلاث إذا خرج فريق الحاكم نفسه بلا شيء. إذا خسر فريق الحاكم، يصبح اللاعب التالي حاكمًا.',
@@ -376,7 +404,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
         trump: 'तुरुप', hakem: 'हाकिम', chooseTrump: 'तुरुप चुनें', chooseSub: 'आप हाकिम हैं। इन पाँच पत्तों को देखकर तुरुप का रंग चुनें।',
         yourTurn: 'आपकी बारी', thinking: '{n} की बारी…', trumpBy: 'तुरुप: {s} (हाकिम: {n})',
         handUs: 'यह बाज़ी हमारी', handThem: 'यह बाज़ी उनकी', kot: 'कोट!', hakemKot: 'हाकिम कोट!',
-        nextHand: 'अगली बाज़ी', matchTo: '{n} तक', newMatch: 'नया मुक़ाबला', dailyHk: 'रोज़ का हुक्म', vsHard: 'कठिन कंप्यूटर के ख़िलाफ़',
+        nextHand: 'अगली बाज़ी', matchTo: '{n} तक', newMatch: 'नया मुक़ाबला', dailyHk: 'रोज़ का हुक्म', vsHard: 'कठिन कंप्यूटर के ख़िलाफ़', aiMode: 'बॉट के विरुद्ध', localMode: 'एक फ़ोन पर चार खिलाड़ी', playerN: 'खिलाड़ी {n}', passTo: 'फ़ोन {n} को दें', continueTurn: 'तैयार हूँ, पत्ते दिखाएँ',
         tricks: 'हाथ', points: 'अंक', handN: 'बाज़ी {n}', hand: 'आपके पत्ते', table: 'मेज़',
         mustFollow: 'आपको वही रंग खेलना होगा', playKey: 'चुना पत्ता खेलें', moveKey: 'पत्तों के बीच जाएँ', suitKey: 'तुरुप चुनें',
         rules: 'दो टीमों में चार खिलाड़ी; आपका साथी आपके सामने बैठता है। हाकिम पहले पाँच पत्ते देखकर तुरुप का रंग बताता है और पहला हाथ शुरू करता है। सबको पहले पत्ते का रंग खेलना होता है; वह रंग न हो तो कोई भी पत्ता, तुरुप भी, खेला जा सकता है। सबसे बड़ा तुरुप, वरना पहले रंग का सबसे बड़ा पत्ता, हाथ जीतता है; इक्का सबसे बड़ा है। जो टीम पहले सात हाथ जीते, उसे अंक मिलते हैं: एक अंक, कोट (सात-शून्य) पर दो, और अगर हाकिम की अपनी टीम एक भी हाथ न जीते तो तीन। अगर हाकिम की टीम हारे, तो अगला खिलाड़ी हाकिम बनता है।',
@@ -390,7 +418,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
         trump: 'Козырь', hakem: 'Хаким', chooseTrump: 'Выберите козырь', chooseSub: 'Вы хаким. Выберите козырную масть по этим пяти картам.',
         yourTurn: 'Ваш ход', thinking: 'Ходит: {n}…', trumpBy: 'Козырь: {s} (хаким: {n})',
         handUs: 'Эта сдача наша', handThem: 'Эта сдача ушла соперникам', kot: 'Всухую!', hakemKot: 'Хаким всухую!',
-        nextHand: 'Следующая сдача', matchTo: 'До {n}', newMatch: 'Новый матч', dailyHk: 'Хокм дня', vsHard: 'Против сильного ИИ',
+        nextHand: 'Следующая сдача', matchTo: 'До {n}', newMatch: 'Новый матч', dailyHk: 'Хокм дня', vsHard: 'Против сильного ИИ', aiMode: 'Против ботов', localMode: 'Четыре игрока, один телефон', playerN: 'Игрок {n}', passTo: 'Передайте телефон: {n}', continueTurn: 'Готово, показать карты',
         tricks: 'Взятки', points: 'Очки', handN: 'Сдача {n}', hand: 'Ваши карты', table: 'Стол',
         mustFollow: 'Нужно ходить в масть', playKey: 'Сыграть выбранную карту', moveKey: 'Перейти между картами', suitKey: 'Выбрать козырь',
         rules: 'Четыре игрока в двух командах; партнёр сидит напротив. Хаким видит первые пять карт, называет козырную масть и ходит первым. Все обязаны ходить в масть; если её нет, можно сыграть любую карту, в том числе козырь. Взятку берёт старший козырь, а без козырей — старшая карта масти первого хода; туз старший. Первая команда, взявшая семь взяток, получает очки: одно очко, два — если всухую (семь к нулю), три — если всухую проиграла команда хакима. Если команда хакима проигрывает, хакимом становится следующий игрок.',
@@ -404,7 +432,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
         trump: 'Trunfo', hakem: 'Hakem', chooseTrump: 'Escolha o trunfo', chooseSub: 'Você é o hakem. Entre estas cinco cartas, escolha o naipe de trunfo.',
         yourTurn: 'Sua vez', thinking: 'Vez de {n}…', trumpBy: 'Trunfo: {s} (hakem: {n})',
         handUs: 'Esta mão é nossa', handThem: 'Esta mão foi deles', kot: 'Kot!', hakemKot: 'Kot no hakem!',
-        nextHand: 'Próxima mão', matchTo: 'Até {n}', newMatch: 'Nova partida', dailyHk: 'Hokm do dia', vsHard: 'Contra o robô difícil',
+        nextHand: 'Próxima mão', matchTo: 'Até {n}', newMatch: 'Nova partida', dailyHk: 'Hokm do dia', vsHard: 'Contra o robô difícil', aiMode: 'Contra bots', localMode: 'Quatro pessoas, um celular', playerN: 'Jogador {n}', passTo: 'Passe o celular para {n}', continueTurn: 'Pronto; mostrar as cartas',
         tricks: 'Vazas', points: 'Pontos', handN: 'Mão {n}', hand: 'Sua mão', table: 'Mesa',
         mustFollow: 'Você precisa seguir o naipe', playKey: 'Jogar a carta escolhida', moveKey: 'Passar de uma carta a outra', suitKey: 'Escolher o trunfo',
         rules: 'Quatro jogadores em duas duplas; seu parceiro se senta à sua frente. O hakem vê as cinco primeiras cartas, escolhe o naipe de trunfo e começa a primeira vaza. Todos precisam seguir o naipe puxado; quem não o tiver pode jogar qualquer carta, inclusive trunfo. O maior trunfo ou, sem trunfo, a maior carta do naipe puxado leva a vaza; o ás é a mais alta. A primeira dupla a fazer sete vazas pontua: um ponto, dois num kot (sete a zero) e três se a dupla do próprio hakem ficar zerada. Se a dupla do hakem perder, o próximo jogador vira hakem.',
@@ -419,7 +447,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
         trump: '王牌', hakem: '庄家', chooseTrump: '选择王牌', chooseSub: '你是庄家。根据这五张牌选择王牌花色。',
         yourTurn: '轮到你', thinking: '轮到{n}…', trumpBy: '王牌：{s}（庄家：{n}）',
         handUs: '这一局归我方', handThem: '这一局归对方', kot: '完胜！', hakemKot: '庄家完败！',
-        nextHand: '下一局', matchTo: '先到{n}', newMatch: '新比赛', dailyHk: '每日霍克姆', vsHard: '对战困难电脑',
+        nextHand: '下一局', matchTo: '先到{n}', newMatch: '新比赛', dailyHk: '每日霍克姆', vsHard: '对战困难电脑', aiMode: '与电脑对战', localMode: '四人共用一部手机', playerN: '玩家{n}', passTo: '请把手机交给{n}', continueTurn: '准备好了，显示手牌',
         tricks: '墩', points: '分', handN: '第{n}局', hand: '你的手牌', table: '桌面',
         mustFollow: '必须跟同花色', playKey: '打出所选的牌', moveKey: '在牌之间移动', suitKey: '选择王牌',
         rules: '四人分两队，搭档坐在对面。庄家看过前五张牌后定王牌并先出。必须跟首张牌的花色；没有时可出任意牌，包括王牌。最大的王牌赢得这一墩，没有王牌时同花色最大的牌获胜；A 最大。先赢七墩的队得分：一分；七比零为完胜，得两分；若庄家方被完胜，得三分。庄家方输掉这一局时，庄家轮到下一位。',
@@ -433,7 +461,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
         trump: 'Trumpf', hakem: 'Hakem', chooseTrump: 'Trumpf wählen', chooseSub: 'Du bist Hakem. Wähle aus diesen fünf Karten die Trumpffarbe.',
         yourTurn: 'Du bist dran', thinking: 'Zug: {n} …', trumpBy: 'Trumpf: {s} (Hakem: {n})',
         handUs: 'Diese Runde geht an uns', handThem: 'Diese Runde geht an die Gegner', kot: 'Kot!', hakemKot: 'Hakem-Kot!',
-        nextHand: 'Nächste Runde', matchTo: 'Bis {n}', newMatch: 'Neues Spiel', dailyHk: 'Tägliches Hokm', vsHard: 'Gegen die starke KI',
+        nextHand: 'Nächste Runde', matchTo: 'Bis {n}', newMatch: 'Neues Spiel', dailyHk: 'Tägliches Hokm', vsHard: 'Gegen die starke KI', aiMode: 'Gegen Bots', localMode: 'Vier Spieler, ein Handy', playerN: 'Spieler {n}', passTo: 'Gib das Handy an {n}', continueTurn: 'Bereit, Karten zeigen',
         tricks: 'Stiche', points: 'Punkte', handN: 'Runde {n}', hand: 'Deine Hand', table: 'Tisch',
         mustFollow: 'Du musst Farbe bekennen', playKey: 'Gewählte Karte spielen', moveKey: 'Zwischen Karten wechseln', suitKey: 'Trumpf wählen',
         rules: 'Vier Spieler in zwei Teams; dein Partner sitzt dir gegenüber. Der Hakem sieht die ersten fünf Karten, bestimmt Trumpf und spielt aus. Wer kann, muss Farbe bekennen; sonst darf jede Karte gespielt werden, auch Trumpf. Der höchste Trumpf, sonst die höchste Karte der ausgespielten Farbe, gewinnt den Stich; Asse sind hoch. Das Team, das zuerst sieben Stiche hat, bekommt einen Punkt; ein Kot (sieben zu null) zählt zwei, und drei, wenn das Team des Hakem leer ausgeht. Verliert das Team des Hakem, wird der nächste Spieler Hakem.',
@@ -447,7 +475,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
         trump: 'Triunfo', hakem: 'Hakem', chooseTrump: 'Elige el triunfo', chooseSub: 'Eres el hakem. Con estas cinco cartas, elige el palo de triunfo.',
         yourTurn: 'Tu turno', thinking: 'Turno de {n}…', trumpBy: 'Triunfo: {s} (hakem: {n})',
         handUs: 'Esta mano es nuestra', handThem: 'Esta mano es de los rivales', kot: '¡Kot!', hakemKot: '¡Kot al hakem!',
-        nextHand: 'Siguiente mano', matchTo: 'A {n}', newMatch: 'Nueva partida', dailyHk: 'Hokm diario', vsHard: 'Contra la IA difícil',
+        nextHand: 'Siguiente mano', matchTo: 'A {n}', newMatch: 'Nueva partida', dailyHk: 'Hokm diario', vsHard: 'Contra la IA difícil', aiMode: 'Contra bots', localMode: 'Cuatro personas, un móvil', playerN: 'Jugador {n}', passTo: 'Pasa el móvil a {n}', continueTurn: 'Listo; mostrar las cartas',
         tricks: 'Bazas', points: 'Puntos', handN: 'Mano {n}', hand: 'Tu mano', table: 'Mesa',
         mustFollow: 'Debes seguir el palo', playKey: 'Jugar la carta elegida', moveKey: 'Moverse entre cartas', suitKey: 'Elegir triunfo',
         rules: 'Cuatro jugadores en dos equipos; tu pareja se sienta enfrente. El hakem ve las cinco primeras cartas, elige el palo de triunfo y sale en la primera baza. Hay que seguir el palo de salida; si no tienes, puedes jugar cualquier carta, también triunfo. El triunfo más alto, o si no la carta más alta del palo de salida, gana la baza; el as es la más alta. El primer equipo en ganar siete bazas puntúa: un punto, dos por un kot (siete a cero) y tres si el equipo del propio hakem se queda en cero. Si pierde el equipo del hakem, el siguiente jugador pasa a ser hakem.',
@@ -461,11 +489,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
 
   var params = new URLSearchParams(location.search);
   var dailyDate = params.get('daily');
-  var prefs = ctx.store.get('prefs', { level: ctx.firstLevel('medium'), target: 3 });
+  var roomInvite = params.get('room');
+  var prefs = ctx.store.get('prefs', { level: ctx.firstLevel('medium'), target: 3, mode: 'ai' });
   if (['easy', 'medium', 'hard'].indexOf(prefs.level) < 0) prefs.level = ctx.firstLevel('medium');
   if ([3, 7].indexOf(prefs.target) < 0) prefs.target = 3;
+  if (['ai', 'local'].indexOf(prefs.mode) < 0) prefs.mode = 'ai';
 
-  var S = null, aiTimer = null, cur = -1, holdTrick = null;
+  var S = null, aiTimer = null, cur = -1, holdTrick = null, handSeat = -1, passRequired = false;
   // #407: cards already in your hand on screen, so only newly dealt ones fly in
   var handSeen = [];
 
@@ -479,14 +509,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
   var handRow = el('div', { class: 'hk-hand', role: 'group', 'aria-label': C.t('hand') });
   var status = el('div', { class: 'hk-status', 'aria-live': 'polite' });
   var pickBox = el('div', { class: 'hk-pick', role: 'group', 'aria-label': C.t('chooseTrump'), hidden: '' });
-  var wrap = el('div', { class: 'hk-wrap' }, [top, board, table, pickBox, handRow, status]);
+  var passBox = el('section', { class: 'hk-pass', hidden: '' });
+  var wrap = el('div', { class: 'hk-wrap' }, [top, board, table, pickBox, passBox, handRow, status]);
   ctx.button({ icon: 'help', label: C.t('help'), onClick: showHelp });
   ctx.button({ icon: 'refresh', label: C.t('newMatch'), onClick: askNew });
+  var roomUI = null;
+  ctx.button({ icon: 'link', label: C.t('room'), onClick: function () { if (roomUI) roomUI.open(); } });
   ctx.main.appendChild(wrap);
   ctx.mount();
 
   var SEAT_NAME = ['you', 'right', 'partner', 'left'];
-  function pname(p) { return p === 0 ? (C.state.profile.name || C.t('you')) : C.t(SEAT_NAME[p]); }
+  function pname(p) { return prefs.mode === 'local' ? C.t('playerN', { n: C.num(p + 1) }) : (p === 0 ? (C.state.profile.name || C.t('you')) : C.t(SEAT_NAME[p])); }
   function rngFor(tag) { return S && S.daily ? C.daily('hokm', S.daily + '|' + tag).rng : Math.random; }
 
   /* ------------------------------------------------------------ start */
@@ -494,13 +527,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
     stopAi();
     S = E.newMatch(daily ? C.daily('hokm', daily).rng : Math.random, target);
     S.level = level; S.daily = daily || null; S.startedAt = Date.now(); S.kots = 0;
-    cur = -1; holdTrick = null;
+    cur = -1; holdTrick = null; handSeat = prefs.mode === 'local' && !daily ? -1 : 0; passRequired = false;
     render(); save(); step();
   }
   function nextHand() {
     if (!S || S.phase !== 'handover') return;
     E.newHand(S, rngFor('h' + S.handNo));
-    cur = -1; holdTrick = null;
+    cur = -1; holdTrick = null; handSeat = prefs.mode === 'local' && !S.daily ? -1 : 0; passRequired = false;
     render(); save(); step();
   }
 
@@ -509,6 +542,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
   function step() {
     stopAi();
     if (!S || S.done) return;
+    if (S.phase === 'handover') { showHandOver(); return; }
+    if (prefs.mode === 'local' && !S.daily) {
+      var localSeat = S.phase === 'trump' ? S.hakem : S.turn;
+      if (handSeat !== localSeat) { handSeat = localSeat; handSeen = S.hands[localSeat].slice(); passRequired = true; render(); }
+      return;
+    }
     if (S.phase === 'trump') {
       if (S.hakem === 0) { askTrump(); return; }
       aiTimer = setTimeout(function () {
@@ -519,7 +558,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
       }, C.cards.pace(700));
       return;
     }
-    if (S.phase === 'handover') { showHandOver(); return; }
     // every caller has just painted; painting again here replaced the cards
     // that were still flying in (#407)
     if (S.phase === 'play' && S.turn !== 0) {
@@ -535,12 +573,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
   // where a played card comes from: its place in your hand, or the player's seat
   function seatOf(p) { return [handRow, seatRight, seatTop, seatLeft][p]; }
   function doPlay(p, c) {
-    var src = p === 0 ? handRow.children[S.hands[0].indexOf(c)] : seatOf(p);
+    var src = p === handSeat ? handRow.children[S.hands[p].indexOf(c)] : seatOf(p);
     var from = src && src.getBoundingClientRect ? src.getBoundingClientRect() : null;
     var r = E.play(S, p, c);
     if (!r) return;
     C.audio.sfx('place');
-    if (p === 0) C.haptic('tap');
+    if (p === handSeat) C.haptic('tap');
     cur = -1;
     if (r.trickDone) {
       // the finished trick stays on the table a moment so it can be read
@@ -550,7 +588,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
     save();
     paint();
     // the card slides to the table; the others' cards turn face up on the way (#407)
-    C.ui.fly(trickBox.querySelector('[data-p="' + p + '"]'), from, { flip: p !== 0, ms: 260 });
+    C.ui.fly(trickBox.querySelector('[data-p="' + p + '"]'), from, { flip: p !== handSeat, ms: 260 });
     if (r.trickDone) {
       aiTimer = setTimeout(function () { sweep(function () { holdTrick = null; if (S.done) { finish(); return; } paint(); step(); }); }, C.cards.pace(950));
       return;
@@ -574,7 +612,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
   function askTrump() { }
   function paintPick() {
     pickBox.innerHTML = '';
-    var on = S.phase === 'trump' && S.hakem === 0;
+    var on = S.phase === 'trump' && S.hakem === handSeat && !passRequired;
     if (!on) { pickBox.setAttribute('hidden', ''); return; }
     pickBox.removeAttribute('hidden');
     pickBox.appendChild(el('p', { class: 'hk-pick__sub', text: C.t('chooseSub') }));
@@ -587,7 +625,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
     pickBox.appendChild(row);
   }
   function pickTrump(s) {
-    if (!S || S.phase !== 'trump' || S.hakem !== 0) return;
+    if (!S || S.phase !== 'trump' || S.hakem !== handSeat || passRequired) return;
     E.chooseTrump(S, s);
     C.feedback('select');
     render(); save(); step();
@@ -652,16 +690,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
       top.appendChild(el('span', { class: 'ch-badge ch-badge--accent' }, [C.icon('calendar', 14), el('span', { text: C.t('dailyHk') + ' — ' + C.num(S.daily) })]));
       top.appendChild(el('span', { class: 'ch-badge', text: C.t('vsHard') }));
     } else {
+      top.appendChild(C.ui.segmented([
+        { value: 'ai', label: C.t('aiMode') }, { value: 'local', label: C.t('localMode') }
+      ], prefs.mode, function (v) {
+        if (v === prefs.mode) return;
+        guard(function () { prefs.mode = v; ctx.store.set('prefs', prefs); newMatch(prefs.level, prefs.target); });
+      }));
       var guard = function (go) {
         if (S.played.length && !S.done) { C.ui.confirm({ title: C.t('newMatch'), body: C.t('resetWarn'), onOk: go, onCancel: render }); render(); return; }
         go();
       };
-      top.appendChild(C.ui.segmented([
-        { value: 'easy', label: C.t('easy') }, { value: 'medium', label: C.t('medium') }, { value: 'hard', label: C.t('hard') }
-      ], S.level, function (v) {
-        if (v === S.level) return;
-        guard(function () { prefs.level = v; ctx.store.set('prefs', prefs); newMatch(v, prefs.target); });
-      }));
+      if (prefs.mode === 'ai') top.appendChild(C.ui.segmented([
+          { value: 'easy', label: C.t('easy') }, { value: 'medium', label: C.t('medium') }, { value: 'hard', label: C.t('hard') }
+        ], S.level, function (v) {
+          if (v === S.level) return;
+          guard(function () { prefs.level = v; ctx.store.set('prefs', prefs); newMatch(v, prefs.target); });
+        }));
       top.appendChild(C.ui.segmented([3, 7].map(function (n) { return { value: n, label: C.t('matchTo', { n: C.num(n) }) }; }), S.target, function (v) {
         if (v === S.target) return;
         guard(function () { prefs.target = v; ctx.store.set('prefs', prefs); newMatch(S.level, v); });
@@ -710,17 +754,33 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
     });
 
     paintPick();
+    var activeSeat = S.phase === 'trump' ? S.hakem : S.turn;
+    var conceal = prefs.mode === 'local' && !S.daily && (passRequired || handSeat !== activeSeat);
+    passBox.innerHTML = '';
+    passBox.hidden = !conceal;
+    handRow.hidden = conceal;
+    if (conceal) {
+      pickBox.setAttribute('hidden', '');
+      passBox.appendChild(el('h2', { class: 'hk-pass__title', text: C.t('passTo', { n: pname(activeSeat) }) }));
+      passBox.appendChild(el('p', { class: 'hk-pass__text', text: C.t('rules') }));
+      var ready = el('button', { class: 'hk-pass__button', type: 'button', text: C.t('continueTurn') });
+      ready.addEventListener('click', function () { handSeat = activeSeat; handSeen = S.hands[activeSeat].slice(); passRequired = false; render(); });
+      passBox.appendChild(ready);
+      handRow.innerHTML = '';
+      status.textContent = '';
+      return;
+    }
     handRow.innerHTML = '';
-    var mine = S.hands[0], legal = S.phase === 'play' && S.turn === 0 && !holdTrick ? E.legal(S, 0) : [];
+    var mine = S.hands[handSeat] || [], legal = S.phase === 'play' && S.turn === handSeat && !holdTrick ? E.legal(S, handSeat) : [];
     // seven cards to a row, as wide as the row allows, never below the 44px touch target
     var w = handRow.clientWidth || 360;
-    var cw = Math.max(44, Math.min(64, Math.floor((w - 6 * 4) / 7)));
+    var cw = Math.max(48, Math.min(76, Math.floor((w - 4 * 6) / 5)));
     handRow.style.setProperty('--pw', cw + 'px');
     mine.forEach(function (c, i) {
       var ok = legal.indexOf(c) >= 0;
       var b = C.cards.el(c, 'hk-card' + (legal.length && !ok ? ' hk-card--no' : '') + (ok ? ' hk-card--ok' : '') + (i === cur ? ' hk-card--cur' : ''));
       b.disabled = !ok;
-      b.addEventListener('click', function () { if (ok) doPlay(0, c); });
+      b.addEventListener('click', function () { if (ok) doPlay(handSeat, c); });
       handRow.appendChild(b);
     });
     // a deal: the new cards come from the middle of the table one by one, turning over
@@ -731,9 +791,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
     handSeen = mine.slice();
 
     var msg = '';
-    if (S.phase === 'trump') msg = S.hakem === 0 ? C.t('chooseTrump') : C.t('thinking', { n: pname(S.hakem) });
+    if (S.phase === 'trump') msg = S.hakem === handSeat ? C.t('chooseTrump') : C.t('thinking', { n: pname(S.hakem) });
     else if (S.phase === 'play' && !holdTrick) {
-      if (S.turn === 0) msg = C.t('yourTurn') + (S.trick.length && legal.length && legal.length < mine.length ? ' · ' + C.t('mustFollow') : '');
+      if (S.turn === handSeat) msg = (prefs.mode === 'local' ? pname(handSeat) + ' · ' : '') + C.t('yourTurn') + (S.trick.length && legal.length && legal.length < mine.length ? ' · ' + C.t('mustFollow') : '');
       else msg = C.t('thinking', { n: pname(S.turn) });
     }
     status.textContent = msg;
@@ -743,9 +803,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
   window.addEventListener('keydown', function (e) {
     if (!S || document.querySelector('.ch-scrim')) return;
     var k = e.key;
-    if (S.phase === 'trump' && S.hakem === 0 && /^[1-4]$/.test(k)) { pickTrump([0, 1, 3, 2][+k - 1]); e.preventDefault(); return; }
-    if (S.phase !== 'play' || S.turn !== 0 || holdTrick) return;
-    var legal = E.legal(S, 0), mine = S.hands[0];
+    if (passRequired) return;
+    if (S.phase === 'trump' && S.hakem === handSeat && /^[1-4]$/.test(k)) { pickTrump([0, 1, 3, 2][+k - 1]); e.preventDefault(); return; }
+    if (S.phase !== 'play' || S.turn !== handSeat || holdTrick) return;
+    var legal = E.legal(S, handSeat), mine = S.hands[handSeat];
     var idx = legal.map(function (c) { return mine.indexOf(c); }).sort(function (a, b) { return a - b; });
     if (!idx.length) return;
     if (k === 'ArrowRight' || k === 'ArrowLeft') {
@@ -753,7 +814,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
       at = at < 0 ? 0 : (at + (k === 'ArrowRight' ? 1 : idx.length - 1)) % idx.length;
       cur = idx[at]; paint(); e.preventDefault(); return;
     }
-    if ((k === ' ' || k === 'Enter') && cur >= 0 && legal.indexOf(mine[cur]) >= 0) { doPlay(0, mine[cur]); e.preventDefault(); }
+    if ((k === ' ' || k === 'Enter') && cur >= 0 && legal.indexOf(mine[cur]) >= 0) { doPlay(handSeat, mine[cur]); e.preventDefault(); }
   });
 
   var resizeT = null;
@@ -805,7 +866,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
   function restore(v) {
     S = v; S.startedAt = Date.now() - (v.elapsed || 0);
     cur = -1; holdTrick = null;
-    handSeen = S.hands[0].slice();
+    handSeat = prefs.mode === 'local' && !S.daily ? -1 : 0;
+    passRequired = prefs.mode === 'local' && !S.daily;
+    handSeen = handSeat < 0 ? [] : S.hands[handSeat].slice();
     render(); step();
   }
   var saved = ctx.loadSave();
@@ -817,14 +880,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HokmEngine
       var rec = C.stats.dailyOf(dailyDate).hokm;
       C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec.label });
     }
-    ctx.tutorialIfNew(TUT);
   } else if (ok && !saved.s.daily) {
-    if (saved.prefs) prefs = saved.prefs;
+    if (saved.prefs) {
+      prefs = saved.prefs;
+      if (['easy', 'medium', 'hard'].indexOf(prefs.level) < 0) prefs.level = ctx.firstLevel('medium');
+      if ([3, 7].indexOf(prefs.target) < 0) prefs.target = 3;
+      if (['ai', 'local'].indexOf(prefs.mode) < 0) prefs.mode = 'ai';
+    }
     restore(saved.s);
   } else {
     newMatch(prefs.level, prefs.target);
-    ctx.tutorialIfNew(TUT);
   }
+  roomUI = window.ChoganHokmRoom.attach({ C: C, ctx: ctx, gameWrap: wrap });
+  if (roomInvite) roomUI.open(roomInvite);
 })();
 </script>
 </body>

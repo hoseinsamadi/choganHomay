@@ -1,4 +1,4 @@
-# Chogan — چوگان
+# Homay Game — همای گیم
 
 <p align="center">
 <a href="https://play.google.com/store/apps/details?id=io.github.choganhq.chogan"><img src="https://img.shields.io/badge/Google_Play-414141?style=for-the-badge&logo=googleplay&logoColor=white" alt="Google Play"></a>
@@ -9,7 +9,7 @@
 
 ## English
 
-Chogan is a small collection of finishable games in a single app. Free, open source, no ads, no in-app purchases, no analytics or trackers, and fully offline.
+Homay Game is a small collection of finishable games in a single app, made by Simorgh Group. Free, open source, no ads, no in-app purchases, no analytics or trackers, and fully offline.
 
 Ways to play:
 - **Web:** [playchogan.com](https://playchogan.com) (it opens [choganhq.github.io/chogan](https://choganhq.github.io/chogan/)), installable as an app from the browser.
@@ -30,9 +30,9 @@ Every game, with a line about each: [GAMES.md](GAMES.md#english).
 
 Around the games: search by name, pinned and recently played games and a row of new ones at the top of the menu, long-press shortcuts to games on the app icon, a daily challenge that is identical on every device with no server at all, a weekly offline league with five tiers, over 150 awards, a shared coin that is only ever spent on hints and cosmetics, stats and a profile, and a Persian, English, Simplified Chinese, German, Spanish, Polish, French, Arabic, Hindi, Russian and Brazilian Portuguese interface with light and dark themes.
 
-### Why Chogan
+### Made by Simorgh Group
 
-Chogan (چوگان) is the Persian name of the game known today as polo: a team game on horseback, where the ball is struck towards the goal with a crooked stick, itself called a chogan. It is one of the oldest team games and was played in Iran for centuries; the stone goalposts still stand in Naqsh-e Jahan Square in Isfahan. We chose the name because it is an Iranian name, and because chogan, for all its simplicity, just a stick and a ball, can be a real challenge. That is what the games in this app want to be.
+Homay Game is made by Simorgh Group.
 
 ### Why it needs no permissions
 
@@ -45,6 +45,14 @@ The web version needs no build step:
 ```bash
 python3 -m http.server -d www 8000
 ```
+
+To use Hokm rooms across phones on the same Wi-Fi, run the LAN host instead; it serves the same web app and adds the room API and local QR codes (the plain `http.server` command above only serves static files):
+
+```bash
+python3 tools/lan_server.py --port 8000
+```
+
+Open the printed **LAN** address on the host phone/computer, then choose **QR room** in Hokm. Guests scan the room QR with their camera. Keep all phones on the same Wi-Fi, turn off router/AP client isolation for that guest network, and allow inbound TCP port 8000 on the host's private-network firewall. Do not forward this port from the public internet. Rooms live in memory and close after one hour without activity; no account or internet service is used.
 
 For a clean browser with no progress or service worker cache left over from an earlier run, use `tools/dev.sh`. It serves the same files, opens Chrome with a throwaway profile that is deleted when you close it, and never writes into `www/`. `tools/dev.sh --seed` also skips the first-run welcome and adds invented demo state.
 
@@ -85,7 +93,7 @@ MIT, see [LICENSE](LICENSE). The Vazirmatn font, the Latin and Cyrillic subsets 
 
 ## فارسی
 
-مجموعه‌بازی چوگان: چند بازی کوچک و تمام‌شدنی در یک اپ. رایگان، متن‌باز، بدون تبلیغ، بدون خرید درون‌برنامه‌ای، بدون تحلیل‌گر و ردیاب، و کاملاً آفلاین.
+همای گیم: چند بازی کوچک و تمام‌شدنی در یک اپ، ساخته‌شده توسط گروه سیمرغ. رایگان، متن‌باز، بدون تبلیغ، بدون خرید درون‌برنامه‌ای، بدون تحلیل‌گر و ردیاب، و کاملاً آفلاین.
 
 راه‌های بازی:
 - **وب:** [playchogan.com](https://playchogan.com) (که [choganhq.github.io/chogan](https://choganhq.github.io/chogan/) را باز می‌کند)، و از مرورگر مثل یک اپ نصب می‌شود.
@@ -106,9 +114,9 @@ MIT, see [LICENSE](LICENSE). The Vazirmatn font, the Latin and Cyrillic subsets 
 
 بیرون از بازی‌ها: جست‌وجوی بازی با نام، بازی‌های سنجاق‌شده، اخیراً بازی‌شده و ردیف بازی‌های تازه بالای منو، میان‌بر بازی‌ها با نگه داشتن آیکون اپ، چالش روزانه‌ی مشترک برای همه‌ی دستگاه‌ها بدون هیچ سروری، لیگ هفتگی آفلاین با پنج رده، بیش از ۱۵۰ دستاورد، سکه‌ی مشترک که فقط خرج راهنمایی و تزئینات می‌شود، آمار و پروفایل، و رابط فارسی، انگلیسی، چینی ساده‌شده، آلمانی، اسپانیایی، لهستانی، فرانسوی، عربی، هندی، روسی و پرتغالی برزیل با تم روشن و تاریک.
 
-### چرا چوگان
+### سازنده
 
-چوگان نام فارسی بازی‌ای است که امروز بیشتر با نام پولو می‌شناسند: بازی گروهی سوار بر اسب که توپ را با چوبی سرکج، که آن هم چوگان نام دارد، به دروازه می‌زنند. از کهن‌ترین بازی‌های گروهی است و قرن‌ها در ایران بازی شده؛ دروازه‌های سنگی چوگان هنوز در میدان نقش جهان اصفهان پابرجاست. این نام را برگزیدیم چون نامی ایرانی است، و چون چوگان با همه‌ی سادگی‌اش، فقط یک چوب و یک توپ، می‌تواند چالشی واقعی باشد؛ همان چیزی که بازی‌های این اپ می‌خواهند باشند.
+همای گیم را گروه سیمرغ ساخته است.
 
 ### چرا هیچ مجوزی نمی‌خواهد
 

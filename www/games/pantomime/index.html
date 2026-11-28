@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#FBF6EF">
+<title>پانتومیم — چوگان</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../lib/chogan.css">
+<script src="../../lib/early.js"></script>
+<style>
+.pm-wrap{width:100%;max-width:520px;margin:auto;display:grid;gap:var(--s-3)}
+.pm-card{background:var(--c-surface);border-radius:var(--r-lg);padding:var(--s-4);box-shadow:var(--sh-1);text-align:center}
+.pm-score{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.pm-team{padding:var(--s-3);border-radius:var(--r-md);background:var(--c-surface-2);font-weight:700}
+.pm-team--active{outline:3px solid var(--game)}
+.pm-number{font-size:var(--fs-xl);display:block;margin-top:4px}
+.pm-word{font-size:clamp(2rem,10vw,3.5rem);font-weight:800;min-height:2em;display:grid;place-items:center;color:var(--game)}
+.pm-time{font-size:var(--fs-xl);font-weight:800;font-variant-numeric:tabular-nums}
+.pm-actions{display:flex;gap:var(--s-2);justify-content:center;flex-wrap:wrap}
+.pm-btn{min-height:48px;padding:0 var(--s-4);border:0;border-radius:var(--r-md);background:var(--game);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.pm-btn--quiet{background:var(--c-surface-2);color:var(--c-text)}
+.pm-input{width:100%;min-height:48px;padding:0 var(--s-3);border:1px solid var(--c-line);border-radius:var(--r-md);background:var(--c-surface);color:var(--c-text);font:inherit}
+.pm-label{display:grid;gap:6px;text-align:start;font-weight:700}.pm-note{color:var(--c-text-dim);font-size:var(--fs-sm)}
+</style>
+</head>
+<body>
+<script src="../../version.js"></script><script src="../../lib/chogan.js"></script>
+<script>
+(function(){
+'use strict';
+var C=window.Chogan,el=C.el;
+var N={fa:'پانتومیم',en:'Charades',pl:'Kalambury',fr:'Mime',ar:'تمثيل صامت',hi:'डम्ब शराड्स',ru:'Крокодил',pt:'Mímica',zh:'你演我猜',de:'Pantomime',es:'Mímica'};
+var L={
+fa:{start:'شروع بازی',team1:'تیم یک',team2:'تیم دو',round:'دور برای هر تیم',startTurn:'نوبت تیم {n} — گوشی را به بازیگر بده',show:'دیدن کلمه',hide:'پنهان کردن کلمه',word:'کلمه',time:'زمان',correct:'درست',skip:'رد کردن',next:'نوبت بعد',done:'بازی تمام شد',again:'بازی دوباره',rules:'دو تیم به نوبت اجرا می‌کنند. بازیگر کلمه را بی‌صدا اجرا می‌کند؛ حرف زدن و اشاره به اشیا ممنوع. هر جواب درست یک امتیاز دارد. هر نوبت ۶۰ ثانیه است.',score:'امتیاز',winner:'برنده',tie:'مساوی',tutTitle:'بی‌صدا اجرا کن',tutText:'کلمه را فقط به بازیگر نشان بده. بدون حرف زدن اجرا کند و تیمش حدس بزند.',roundLabel:'دور {n} از {total}',pass:'گوشی را به بازیگر بده تا بقیه کلمه را نبینند.'},
+en:{start:'Start game',team1:'Team one',team2:'Team two',round:'Rounds per team',startTurn:'Team {n} turn — pass the phone to the actor',show:'Show word',hide:'Hide word',word:'Word',time:'Time',correct:'Got it',skip:'Skip',next:'Next turn',done:'Game over',again:'Play again',rules:'Teams take turns acting. The actor silently acts out each word; no speaking or pointing at objects. Each correct guess earns one point. Each turn lasts 60 seconds.',score:'Score',winner:'Winner',tie:'It’s a tie',tutTitle:'Act silently',tutText:'Show the word only to the actor. They act without speaking while their team guesses.',roundLabel:'Round {n} of {total}',pass:'Pass the phone to the actor so nobody else sees the word.'},
+pl:{start:'Zacznij grę',team1:'Drużyna 1',team2:'Drużyna 2',round:'Rundy na drużynę',startTurn:'Tura drużyny {n} — podaj telefon aktorowi',show:'Pokaż hasło',hide:'Ukryj hasło',word:'Hasło',time:'Czas',correct:'Zgadnięte',skip:'Pomiń',next:'Następna tura',done:'Koniec gry',again:'Zagraj ponownie',rules:'Drużyny grają na zmianę. Aktor pokazuje hasło bez słów i wskazywania przedmiotów. Każda trafna odpowiedź to punkt. Tura trwa 60 sekund.',score:'Wynik',winner:'Wygrywa',tie:'Remis',tutTitle:'Pokaż bez słów',tutText:'Pokaż hasło tylko aktorowi. Niech pokazuje je bez mówienia, a drużyna zgaduje.',roundLabel:'Runda {n} z {total}',pass:'Podaj telefon aktorowi, aby inni nie zobaczyli hasła.'},
+fr:{start:'Commencer',team1:'Équipe 1',team2:'Équipe 2',round:'Manches par équipe',startTurn:'Tour de l’équipe {n} — passe le téléphone au mime',show:'Voir le mot',hide:'Cacher le mot',word:'Mot',time:'Temps',correct:'Trouvé',skip:'Passer',next:'Tour suivant',done:'Partie terminée',again:'Rejouer',rules:'Les équipes jouent à tour de rôle. Faites deviner le mot sans parler ni désigner d’objets. Chaque bonne réponse rapporte un point. Chaque tour dure 60 secondes.',score:'Score',winner:'Équipe gagnante',tie:'Égalité',tutTitle:'Mime sans parler',tutText:'Montre le mot au mime seulement. Il le joue sans parler et son équipe devine.',roundLabel:'Manche {n} sur {total}',pass:'Passe le téléphone au mime pour que les autres ne voient pas le mot.'},
+ar:{start:'ابدأ اللعبة',team1:'الفريق الأول',team2:'الفريق الثاني',round:'الجولات لكل فريق',startTurn:'دور الفريق {n} — أعط الهاتف للممثل',show:'أظهر الكلمة',hide:'أخفِ الكلمة',word:'الكلمة',time:'الوقت',correct:'إجابة صحيحة',skip:'تخطَّ',next:'الدور التالي',done:'انتهت اللعبة',again:'العب مجددًا',rules:'تلعب الفرق بالتناوب. مثّل الكلمة بلا كلام ولا إشارة إلى الأشياء. كل تخمين صحيح بنقطة. مدة الدور ٦٠ ثانية.',score:'النقاط',winner:'الفائز',tie:'تعادل',tutTitle:'مثّل بصمت',tutText:'أظهر الكلمة للممثل وحده. ليمثلها بلا كلام ويحاول فريقه تخمينها.',roundLabel:'الجولة {n} من {total}',pass:'أعط الهاتف للممثل كي لا يرى الآخرون الكلمة.'},
+hi:{start:'खेल शुरू करें',team1:'टीम एक',team2:'टीम दो',round:'हर टीम के राउंड',startTurn:'टीम {n} की बारी — फ़ोन अभिनय करने वाले को दें',show:'शब्द दिखाएँ',hide:'शब्द छिपाएँ',word:'शब्द',time:'समय',correct:'सही',skip:'छोड़ें',next:'अगली बारी',done:'खेल समाप्त',again:'फिर खेलें',rules:'टीमें बारी-बारी से अभिनय करें। बिना बोले और चीज़ों की ओर इशारा किए शब्द समझाएँ। हर सही जवाब पर एक अंक। हर बारी ६० सेकंड की है।',score:'स्कोर',winner:'विजेता',tie:'बराबरी',tutTitle:'बिना बोले अभिनय करें',tutText:'शब्द केवल अभिनय करने वाले को दिखाएँ। वह बिना बोले अभिनय करे और टीम अनुमान लगाए।',roundLabel:'राउंड {n}/{total}',pass:'शब्द छिपाने के लिए फ़ोन अभिनय करने वाले को दें।'},
+ru:{start:'Начать игру',team1:'Команда 1',team2:'Команда 2',round:'Раундов на команду',startTurn:'Ход команды {n} — передайте телефон актёру',show:'Показать слово',hide:'Скрыть слово',word:'Слово',time:'Время',correct:'Угадано',skip:'Пропустить',next:'Следующий ход',done:'Игра окончена',again:'Играть снова',rules:'Команды ходят по очереди. Показывайте слова молча и не указывайте на предметы. За каждый правильный ответ — очко. На ход даётся 60 секунд.',score:'Счёт',winner:'Победитель',tie:'Ничья',tutTitle:'Показывай молча',tutText:'Покажи слово только актёру. Он изображает его без слов, команда угадывает.',roundLabel:'Раунд {n} из {total}',pass:'Передайте телефон актёру, чтобы остальные не увидели слово.'},
+pt:{start:'Começar jogo',team1:'Equipe um',team2:'Equipe dois',round:'Rodadas por equipe',startTurn:'Vez da equipe {n} — passe o celular ao ator',show:'Mostrar palavra',hide:'Esconder palavra',word:'Palavra',time:'Tempo',correct:'Acertou',skip:'Pular',next:'Próxima vez',done:'Fim de jogo',again:'Jogar de novo',rules:'As equipes se revezam. Faça a mímica sem falar nem apontar objetos. Cada acerto vale um ponto. Cada rodada dura 60 segundos.',score:'Placar',winner:'Vencedora',tie:'Empate',tutTitle:'Faça mímica em silêncio',tutText:'Mostre a palavra só ao ator. Ele faz a mímica sem falar e a equipe tenta adivinhar.',roundLabel:'Rodada {n} de {total}',pass:'Passe o celular ao ator para ninguém mais ver a palavra.'},
+zh:{start:'开始游戏',team1:'一队',team2:'二队',round:'每队回合数',startTurn:'{n}队回合——把手机交给表演者',show:'显示词语',hide:'隐藏词语',word:'词语',time:'时间',correct:'猜对了',skip:'跳过',next:'下一回合',done:'游戏结束',again:'再玩一次',rules:'两队轮流表演。表演者不能说话，也不能指向物品。每猜对一个词得一分。每回合60秒。',score:'得分',winner:'获胜者',tie:'平局',tutTitle:'用动作表演',tutText:'只把词语给表演者看。表演者不能说话，由队友猜词。',roundLabel:'第{n}回合，共{total}回合',pass:'把手机交给表演者，别让其他人看到词语。'},
+de:{start:'Spiel starten',team1:'Team eins',team2:'Team zwei',round:'Runden je Team',startTurn:'Team {n} ist dran — gib das Handy dem Darsteller',show:'Wort zeigen',hide:'Wort verbergen',word:'Wort',time:'Zeit',correct:'Erraten',skip:'Überspringen',next:'Nächste Runde',done:'Spiel vorbei',again:'Nochmal spielen',rules:'Die Teams spielen abwechselnd. Stelle das Wort lautlos dar und zeige nicht auf Gegenstände. Jede richtige Antwort gibt einen Punkt. Eine Runde dauert 60 Sekunden.',score:'Punkte',winner:'Sieger',tie:'Unentschieden',tutTitle:'Stumm darstellen',tutText:'Zeige das Wort nur dem Darsteller. Er stellt es ohne Worte dar, das Team rät.',roundLabel:'Runde {n} von {total}',pass:'Gib das Handy dem Darsteller, damit niemand sonst das Wort sieht.'},
+es:{start:'Empezar partida',team1:'Equipo uno',team2:'Equipo dos',round:'Rondas por equipo',startTurn:'Turno del equipo {n}: pasa el móvil al actor',show:'Mostrar palabra',hide:'Ocultar palabra',word:'Palabra',time:'Tiempo',correct:'Adivinada',skip:'Pasar',next:'Siguiente turno',done:'Fin de la partida',again:'Jugar otra vez',rules:'Los equipos se turnan. Representa la palabra sin hablar ni señalar objetos. Cada acierto suma un punto. Cada turno dura 60 segundos.',score:'Puntuación',winner:'Ganador',tie:'Empate',tutTitle:'Actúa en silencio',tutText:'Muestra la palabra solo al actor. La representa sin hablar y su equipo la adivina.',roundLabel:'Ronda {n} de {total}',pass:'Pasa el móvil al actor para que nadie más vea la palabra.'}
+};
+var WORDS={fa:['گربه','فیل','زرافه','پنگوئن','میمون','آشپزی','مسواک زدن','شنا کردن','دوچرخه‌سواری','خوابیدن','عکاسی','پیانو زدن','باران','رعد و برق','رنگین‌کمان','آتش‌نشان','پزشک','آشپز','معلم','فضانورد','تولد','عروسی','قطار','هواپیما','قهرمان','دزد دریایی','یخ زدن','عطسه کردن','ماهیگیری','فوتبال'],en:['Cat','Elephant','Giraffe','Penguin','Monkey','Cooking','Brushing teeth','Swimming','Riding a bike','Sleeping','Taking a photo','Playing piano','Rain','Thunderstorm','Rainbow','Firefighter','Doctor','Chef','Teacher','Astronaut','Birthday','Wedding','Train','Airplane','Superhero','Pirate','Freezing','Sneezing','Fishing','Football']};
+var lang='fa';
+var ctx;
+C.boot({});
+lang=(document.documentElement.lang||'fa').slice(0,2);
+ctx=C.game({id:'pantomime',name:N,accent:'#C85D35',mood:'menu',strings:L});
+function t(key,vars){return C.t(key,vars);}
+var saved=ctx.loadSave(),state=null,tick=null,root=el('div',{class:'pm-wrap'});
+ctx.main.appendChild(root);ctx.mount();
+function button(label,fn,quiet){var b=el('button',{class:'pm-btn'+(quiet?' pm-btn--quiet':''),type:'button',text:label});b.addEventListener('click',fn);return b;}
+function fresh(){return {phase:'setup',names:[t('team1'),t('team2')],scores:[0,0],turn:0,round:0,rounds:3,seconds:60,deck:[],word:null,show:false};}
+function save(){ctx.save(state);}
+function draw(){if(tick){clearInterval(tick);tick=null;}root.innerHTML='';if(!state)state=fresh();
+ if(state.phase==='setup'){var title=el('h2',{text:t('start')});root.appendChild(title);root.appendChild(el('p',{class:'pm-note',text:t('rules')}));
+  state.names.forEach(function(name,i){var label=el('label',{class:'pm-label',text:i===0?t('team1'):t('team2')});var input=el('input',{class:'pm-input',value:name,maxLength:18,'aria-label':i===0?t('team1'):t('team2')});input.addEventListener('input',function(){state.names[i]=input.value;save();});root.appendChild(label);root.appendChild(input);});
+  var rounds=el('label',{class:'pm-label',text:t('round')});var select=el('select',{class:'pm-input'});[2,3,4,5].forEach(function(n){var o=el('option',{value:n,text:String(n)});if(n===state.rounds)o.selected=true;select.appendChild(o);});select.addEventListener('change',function(){state.rounds=Number(select.value);save();});rounds.appendChild(select);root.appendChild(rounds);root.appendChild(button(t('start'),begin));return;}
+ var score=el('div',{class:'pm-score'});state.names.forEach(function(n,i){var tile=el('div',{class:'pm-team'+(state.turn===i?' pm-team--active':'')});tile.appendChild(document.createTextNode(n));tile.appendChild(el('span',{class:'pm-number',text:String(state.scores[i])}));score.appendChild(tile);});root.appendChild(score);
+ if(state.phase==='handoff'){root.appendChild(el('section',{class:'pm-card',children:[el('h2',{text:t('startTurn',{n:state.names[state.turn]})}),el('p',{class:'pm-note',text:t('pass')}),button(t('show'),showWord)]}));return;}
+ if(state.phase==='done'){var winner=state.scores[0]===state.scores[1]?t('tie'):t('winner')+': '+state.names[state.scores[0]>state.scores[1]?0:1];root.appendChild(el('section',{class:'pm-card',children:[el('h2',{text:t('done')}),el('p',{class:'pm-word',text:winner}),button(t('again'),function(){state=fresh();draw();})]}));return;}
+ root.appendChild(el('div',{class:'pm-card',children:[el('div',{class:'pm-note',text:t('roundLabel',{n:state.round+1,total:state.rounds})}),el('div',{class:'pm-time',text:t('time')+': '+state.seconds}),el('p',{class:'pm-word',text:state.show?state.word:'••••••'}),button(state.show?t('hide'):t('show'),function(){state.show=!state.show;draw();},true)]}));
+ var actions=el('div',{class:'pm-actions'});actions.appendChild(button(t('correct'),function(){state.scores[state.turn]++;C.feedback('good');takeWord();}));actions.appendChild(button(t('skip'),function(){takeWord();},true));root.appendChild(actions);tick=setInterval(function(){state.seconds--;if(state.seconds<=0){state.seconds=0;endTurn();}else draw();save();},1000);
+}
+function begin(){state.deck=(lang==='fa'?WORDS.fa:WORDS.en).slice();for(var i=state.deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=state.deck[i];state.deck[i]=state.deck[j];state.deck[j]=x;}state.phase='handoff';state.turn=0;state.round=0;state.scores=[0,0];save();draw();}
+function showWord(){state.word=state.deck.pop();state.show=true;state.phase='play';draw();save();}
+function takeWord(){state.show=false;if(!state.deck.length){endTurn();return;}state.word=state.deck.pop();draw();save();}
+function endTurn(){if(tick){clearInterval(tick);tick=null;}state.turn=1-state.turn;if(state.turn===0)state.round++;if(state.round>=state.rounds){state.phase='done';save();draw();ctx.finish({won:state.scores[0]!==state.scores[1],points:Math.max(state.scores[0],state.scores[1]),lines:[{label:state.names[0],value:String(state.scores[0])},{label:state.names[1],value:String(state.scores[1])}],shareText:N[lang]+' · '+state.scores.join(' — '),onAgain:function(){state=fresh();draw();}});return;}state.seconds=60;state.phase='handoff';save();draw();}
+ctx.autosave(function(){return state&&state.phase!=='done'?state:{inProgress:false};});
+C.onPause(function(){if(tick){clearInterval(tick);tick=null;}save();});C.onResume(function(){if(state&&state.phase==='play')draw();});
+if(saved&&saved.phase&&saved.phase!=='done'){state=saved;draw();}else{state=fresh();draw();}
+ctx.tutorialIfNew([{title:t('tutTitle'),text:t('tutText')}]);
+})();
+</script>
+</body>
+</html>
