@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Homay Game",
-  "short_name": "Homay Game",
-  "description": "Homay Game collection: free, open source, no ads, no trackers, fully offline.",
+  "name": "همای گیم",
+  "short_name": "همای گیم",
+  "description": "مجموعه بازی‌های همای",
   "name_localized": {
     "fa": { "value": "همای گیم", "lang": "fa", "dir": "rtl" }
   },
@@ -61,7 +61,7 @@
       "dir": "ltr"
     }
   },
-  "lang": "en",
+  "lang": "fa",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",

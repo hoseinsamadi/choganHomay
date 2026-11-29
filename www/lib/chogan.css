@@ -1647,3 +1647,34 @@ html.ch-edge body:not(.ch-noscroll)::after {
   :root:not([data-theme="light"]) .ch-tut__art { filter: brightness(.78) saturate(.92); }
 }
 :root[data-theme="dark"] .ch-tut__art { filter: brightness(.78) saturate(.92); }
+
+/* The gold seal and deep teal are shared by the lobby and the playing tables. */
+.homay-loading::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: #fcfaf6 url('../homay.jpg') center / min(46vw, 240px) auto no-repeat;
+}
+.homay-seal {
+  width: clamp(42px, 8vw, 62px);
+  aspect-ratio: 1;
+  border-radius: 18%;
+  border: 1px solid #cba86b;
+  box-shadow: 0 3px 8px #59411722;
+}
+.homay-seal--welcome { width: min(30vw, 144px); }
+.ch-page--home .ch-head {
+  padding: clamp(12px, 2vw, 22px);
+  border-radius: var(--r-lg);
+  color: #fff7df;
+  background: radial-gradient(ellipse at top right, #336253, transparent 70%), #193f38;
+  box-shadow: inset 0 -2px #c79c56, 0 5px 14px #18372d22;
+}
+.ch-page--home .ch-head p { color: #e5d8ba; }
+.ch-game, .ch-board {
+  box-shadow: inset 0 1px 0 #fff4, 0 2px 0 #8c704e55, 0 6px 16px #30261518;
+  border-radius: var(--r-lg);
+}
+.ch-game__icon img { filter: drop-shadow(0 3px 2px #241c192b); }

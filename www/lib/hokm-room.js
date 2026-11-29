@@ -2,6 +2,18 @@
 (function (global) {
   'use strict';
   global.ChoganHokmRoom = {
+    card: function (C, card, classes) {
+      var node = C.cards.el(card, classes);
+      if (C.state.settings.lang !== 'fa') return node;
+      var rank = C.cards.rank(card);
+      var names = {0: 'تک', 10: 'سرباز', 11: 'ملکه', 12: 'شاه'};
+      var title = names[rank] || C.num(rank + 1);
+      var suit = ['گشنیز', 'خشت', 'دل', 'پیک'][C.cards.suit(card)];
+      node.querySelector('.ch-pcard__r').textContent = title;
+      node.setAttribute('aria-label', title + ' ' + suit);
+      node.title = title + ' ' + suit;
+      return node;
+    },
     attach: function (o) {
       var C = o.C, ctx = o.ctx, gameWrap = o.gameWrap, root = C.el('div', { class: 'hk-room', hidden: '' });
       var room = null, token = '', code = '', inviteUrl = '', timer = null, busy = false, lastPaint = '';
@@ -25,7 +37,7 @@
         b.addEventListener('click', fn); return b;
       }
       function cardNode(card, legal, fn) {
-        var b = C.cards.el(card, 'hk-room-cardface');
+        var b = global.ChoganHokmRoom.card(C, card, 'hk-room-cardface');
         b.disabled = !legal;
         if (legal) b.addEventListener('click', fn);
         return b;
@@ -168,7 +180,7 @@
         ]));
         var players = C.el('div', { class: 'hk-room-table', role: 'group', 'aria-label': labels.playing });
         game.trick.forEach(function (entry) {
-          players.appendChild(C.el('div', { class: 'hk-room-player' }, [C.el('small', { text: room.players[entry.seat].name }), C.cards.el(entry.card, '')]));
+          players.appendChild(C.el('div', { class: 'hk-room-player' }, [C.el('small', { text: room.players[entry.seat].name }), global.ChoganHokmRoom.card(C, entry.card, '')]));
         });
         for (var i = game.trick.length; i < 4; i++) players.appendChild(C.el('div', { class: 'hk-room-player hk-room-player--empty', text: '—' }));
         panel.appendChild(players);

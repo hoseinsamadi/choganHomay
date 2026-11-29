@@ -24,13 +24,6 @@
   var C = window.Chogan;
   var el = C.el;
 
-  // Shared by the profile and the welcome screen, so both wrap the same way (#256)
-  function langPicker(value, onChange) {
-    var seg = C.ui.segmented(C.locales().map(function (L) { return { value: L.code, label: L.label }; }), value, onChange);
-    seg.classList.add('ch-seg--wrap', 'ch-langs');
-    return seg;
-  }
-
   C.strings({
     fa: {
       slogan: 'بازی‌های کوچک، تمام‌شدنی، بدون مزاحمت',
@@ -648,6 +641,7 @@
 
     var m = C.state.settings.mascot || 'fox';
     var head = el('div', { class: 'ch-head' }, [
+      el('img', { class: 'homay-seal', src: 'homay.jpg', alt: '' }),
       el('div', { class: 'ch-head__title' }, [
         el('h1', { text: C.t('appName') }),
         el('p', { text: C.t('slogan') })
@@ -1924,12 +1918,6 @@
     var s = C.state.settings;
 
     card.appendChild(el('div', { class: 'ch-item' }, [
-      C.icon('globe', 20),
-      el('div', { class: 'ch-item__label', text: C.t('language') }),
-      langPicker(s.lang, function (v) { C.setLang(v); render(true); })
-    ]));
-
-    card.appendChild(el('div', { class: 'ch-item' }, [
       C.icon(s.theme === 'dark' ? 'moon' : 'sun', 20),
       el('div', { class: 'ch-item__label', text: C.t('theme') }),
       C.ui.segmented([
@@ -1982,14 +1970,10 @@
 
   function stepHello() {
     var box = el('div', { class: 'ch-welcome__in ch-enter' }, [
-      el('div', { class: 'ch-welcome__art', html: C.mascot(C.state.settings.mascot || 'fox', 148) }),
+      el('img', { class: 'homay-seal homay-seal--welcome', src: 'homay.jpg', alt: 'همای' }),
       el('h1', { text: C.t('welcomeTitle') }),
       el('p', { class: 'ch-welcome__sub', text: C.t('welcomeSub') })
     ]);
-    // زبان همین اول، تا بقیه‌ی گام‌ها به زبان خودش باشد
-    box.appendChild(el('div', { class: 'ch-row', style: { 'justify-content': 'center' } }, [
-      langPicker(C.state.settings.lang, function (v) { C.setLang(v); applyPalette(); drawWelcome(); })
-    ]));
     return box;
   }
 

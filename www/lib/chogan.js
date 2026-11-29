@@ -280,30 +280,8 @@
 
   /* ========================================================= وضعیت اپ */
 
-  // زبان پیش‌فرض از خود دستگاه. فارسی زبان اول پروژه است ولی روی گوشی
-  // انگلیسی، صفحه‌ی خوشامد فارسی باز می‌شد. کاربر در همان صفحه و بعد هم در
-  // تنظیمات می‌تواند عوضش کند. همان قاعده‌ای که لیبل لانچر با values-fa دارد.
-  function deviceLang() {
-    try {
-      var l = ((global.navigator.languages && global.navigator.languages[0]) || global.navigator.language || '').toLowerCase();
-      if (/^fa\b|^fa-/.test(l)) return 'fa';
-      // فقط چینی ساده‌شده ترجمه داریم، پس zh-TW و zh-HK به انگلیسی می‌روند
-      if (l === 'zh' || /^zh-(cn|sg|hans)/.test(l)) return 'zh';
-      if (/^de\b|^de-/.test(l)) return 'de';
-      if (/^es\b|^es-/.test(l)) return 'es';
-      if (/^pl\b|^pl-/.test(l)) return 'pl';
-      if (/^fr\b|^fr-/.test(l)) return 'fr';
-      if (/^ar\b|^ar-/.test(l)) return 'ar';
-      if (/^hi\b|^hi-/.test(l)) return 'hi';
-      if (/^ru\b|^ru-/.test(l)) return 'ru';
-      // Brazilian Portuguese; Portugal's pt-PT reads it far more easily than English
-      if (/^pt\b|^pt-/.test(l)) return 'pt';
-      return 'en';
-    } catch (e) { return 'fa'; }
-  }
-
   var DEFAULT_SETTINGS = {
-    lang: deviceLang(),
+    lang: 'fa',
     theme: 'auto',   // auto | light | dark
     motion: 'auto',  // auto | on | off: Auto follows the system, On ignores its reduce-motion flag (#881)
     sfx: true,
@@ -359,7 +337,7 @@
     if (!isObj(state.settings)) state.settings = Object.assign({}, DEFAULT_SETTINGS);
     if (!Array.isArray(state.settings.pinned)) state.settings.pinned = [];
     // LOCALES is defined below; an unknown two-letter code already falls back in localeOf
-    if (typeof state.settings.lang !== 'string' || !/^[a-z]{2}$/.test(state.settings.lang)) state.settings.lang = DEFAULT_SETTINGS.lang;
+    state.settings.lang = 'fa';
     if (typeof state.settings.mascot !== 'string') delete state.settings.mascot;
     // settings name entries of lookup tables (MASCOT, PALETTES, SPEEDS...); "toString"
     // found Object.prototype's function there and the menu threw

@@ -54,25 +54,68 @@ function t(key,vars){return C.t(key,vars);}
 var saved=ctx.loadSave(),state=null,tick=null,root=el('div',{class:'pm-wrap'});
 ctx.main.appendChild(root);ctx.mount();
 function button(label,fn,quiet){var b=el('button',{class:'pm-btn'+(quiet?' pm-btn--quiet':''),type:'button',text:label});b.addEventListener('click',fn);return b;}
-function fresh(){return {phase:'setup',names:[t('team1'),t('team2')],scores:[0,0],turn:0,round:0,rounds:3,seconds:60,deck:[],word:null,show:false};}
+var params=new URLSearchParams(location.search);
+var hall=params.get('hall')||'all';
+var themes={nature:['پنگوئن','زرافه','باران','گردباد','پروانه','جوجه‌تیغی','دارکوب','لاک‌پشت','عنکبوت','آتشفشان','رعد و برق','طاووس'],life:['عکاسی','نانوا','ماهیگیری','فضانورد','دوچرخه‌سواری','مسواک زدن','آشپزی','آتش‌نشان','نقاشی','چتربازی','پیانو زدن','خیاطی']};
+var halls={all:'تالار آزاد',nature:'تالار طبیعت',life:'تالار زندگی'};
+if (!Object.hasOwn(halls,hall)) hall='all';
+if(params.has('lobby')){networkGame(params.get('lobby'));return;}
+function networkGame(code){
+ var token=sessionStorage.getItem('homay.lobby.'+code), latest, working=false;
+ function add(tag,style,text){root.appendChild(el(tag,{class:style,text:text}));}
+ async function update(move){
+  if(working)return;
+  working=true;
+  try{
+   var response=move ? await fetch('/api/lobby',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code,token:token,action:'mime',move:move,version:latest.version})}) :
+    await fetch('/api/lobby?'+new URLSearchParams({code:code,token:token}),{cache:'no-store'});
+   var data=await response.json();
+   if(!response.ok)throw new Error(data.error);
+   latest=data.lobby||data;
+   var turn=latest.pantomime;
+   if(!turn)throw new Error('سرور تالار برای بازی پانتومیم آماده نیست.');
+   root.replaceChildren();
+   add('h2','pm-note',(halls[latest.settings.setup]||halls.all)+' · '+code);
+   add('div','pm-team','تیم یک  '+turn.scores[0].toLocaleString('fa')+'  —  '+turn.scores[1].toLocaleString('fa')+'  تیم دو');
+   if(turn.done){
+    add('h2','pm-word',turn.scores[0]===turn.scores[1]?'مساوی':turn.scores[0]>turn.scores[1]?'تیم یک برنده شد':'تیم دو برنده شد');
+    root.appendChild(button('انتخاب تالار',function(){location.href='../../room-setup.html?game=pantomime';})); return;
+   }
+   var players=latest.players.filter(function(p){return p.name;});
+   var team=players.findIndex(function(p){return p.seat===turn.actor;})%2===0?'تیم یک':'تیم دو';
+   add('h2','pm-label','دور '+turn.round.toLocaleString('fa')+' از ۳ · نوبت '+latest.players[turn.actor].name+' از '+team);
+   var mine=turn.actor===latest.seat;
+   if(turn.seconds){
+    add('div','pm-time',turn.seconds.toLocaleString('fa')+' ثانیه');
+    add('div','pm-card pm-word',mine?turn.word:'اجرای بازیگر را حدس بزن');
+    if(mine){root.appendChild(button('درست گفتند',function(){update('correct');}));root.appendChild(button('کلمه بعدی',function(){update('skip');},true));}
+   }else if(mine)root.appendChild(button('نمایش کلمه و شروع نوبت',function(){update('begin');}));
+   else add('p','pm-note','منتظر شروع اجرای بازیگر هستیم.');
+  }catch(error){root.replaceChildren();add('p','pm-note',error.message);root.appendChild(button('بازگشت به تالار',function(){location.href='../../room-setup.html?game=pantomime&room='+encodeURIComponent(code);}));}
+  finally{working=false;}
+ }
+ update(); setInterval(function(){if(!document.hidden)update();},1200);
+}
+function fresh(){return {hall:hall,phase:'setup',names:[t('team1'),t('team2')],scores:[0,0],turn:0,round:0,rounds:3,seconds:60,deck:[],word:null,show:false};}
 function save(){ctx.save(state);}
 function draw(){if(tick){clearInterval(tick);tick=null;}root.innerHTML='';if(!state)state=fresh();
- if(state.phase==='setup'){var title=el('h2',{text:t('start')});root.appendChild(title);root.appendChild(el('p',{class:'pm-note',text:t('rules')}));
+ if(state.phase==='setup'){var title=el('h2',{text:halls[hall]});root.appendChild(title);root.appendChild(el('p',{class:'pm-note',text:t('rules')}));
   state.names.forEach(function(name,i){var label=el('label',{class:'pm-label',text:i===0?t('team1'):t('team2')});var input=el('input',{class:'pm-input',value:name,maxLength:18,'aria-label':i===0?t('team1'):t('team2')});input.addEventListener('input',function(){state.names[i]=input.value;save();});root.appendChild(label);root.appendChild(input);});
   var rounds=el('label',{class:'pm-label',text:t('round')});var select=el('select',{class:'pm-input'});[2,3,4,5].forEach(function(n){var o=el('option',{value:n,text:String(n)});if(n===state.rounds)o.selected=true;select.appendChild(o);});select.addEventListener('change',function(){state.rounds=Number(select.value);save();});rounds.appendChild(select);root.appendChild(rounds);root.appendChild(button(t('start'),begin));return;}
  var score=el('div',{class:'pm-score'});state.names.forEach(function(n,i){var tile=el('div',{class:'pm-team'+(state.turn===i?' pm-team--active':'')});tile.appendChild(document.createTextNode(n));tile.appendChild(el('span',{class:'pm-number',text:String(state.scores[i])}));score.appendChild(tile);});root.appendChild(score);
- if(state.phase==='handoff'){root.appendChild(el('section',{class:'pm-card',children:[el('h2',{text:t('startTurn',{n:state.names[state.turn]})}),el('p',{class:'pm-note',text:t('pass')}),button(t('show'),showWord)]}));return;}
- if(state.phase==='done'){var winner=state.scores[0]===state.scores[1]?t('tie'):t('winner')+': '+state.names[state.scores[0]>state.scores[1]?0:1];root.appendChild(el('section',{class:'pm-card',children:[el('h2',{text:t('done')}),el('p',{class:'pm-word',text:winner}),button(t('again'),function(){state=fresh();draw();})]}));return;}
- root.appendChild(el('div',{class:'pm-card',children:[el('div',{class:'pm-note',text:t('roundLabel',{n:state.round+1,total:state.rounds})}),el('div',{class:'pm-time',text:t('time')+': '+state.seconds}),el('p',{class:'pm-word',text:state.show?state.word:'••••••'}),button(state.show?t('hide'):t('show'),function(){state.show=!state.show;draw();},true)]}));
- var actions=el('div',{class:'pm-actions'});actions.appendChild(button(t('correct'),function(){state.scores[state.turn]++;C.feedback('good');takeWord();}));actions.appendChild(button(t('skip'),function(){takeWord();},true));root.appendChild(actions);tick=setInterval(function(){state.seconds--;if(state.seconds<=0){state.seconds=0;endTurn();}else draw();save();},1000);
+ if(state.phase==='handoff'){root.appendChild(el('section',{class:'pm-card'},[el('h2',{text:t('startTurn',{n:state.names[state.turn]})}),el('p',{class:'pm-note',text:t('pass')}),button(t('show'),showWord)]));return;}
+ if(state.phase==='done'){var winner=state.scores[0]===state.scores[1]?t('tie'):t('winner')+': '+state.names[state.scores[0]>state.scores[1]?0:1];root.appendChild(el('section',{class:'pm-card'},[el('h2',{text:t('done')}),el('p',{class:'pm-word',text:winner}),button(t('again'),function(){state=fresh();draw();})]));return;}
+ root.appendChild(el('div',{class:'pm-card'},[el('div',{class:'pm-note',text:t('roundLabel',{n:state.round+1,total:state.rounds})}),el('div',{class:'pm-time',text:t('time')+': '+state.seconds}),el('p',{class:'pm-word',text:state.show?state.word:'••••••'}),button(state.show?t('hide'):t('show'),function(){state.show=!state.show;draw();},true)]));
+ var actions=el('div',{class:'pm-actions'});actions.appendChild(button(t('correct'),function(){state.scores[state.turn]++;C.feedback('good');takeWord();}));actions.appendChild(button(t('skip'),function(){takeWord();},true));root.appendChild(actions);if(!state.deadline)state.deadline=Date.now()+state.seconds*1000;tick=setInterval(function(){state.seconds=Math.ceil((state.deadline-Date.now())/1000);if(state.seconds<=0){state.seconds=0;endTurn();}else draw();save();},1000);
 }
-function begin(){state.deck=(lang==='fa'?WORDS.fa:WORDS.en).slice();for(var i=state.deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=state.deck[i];state.deck[i]=state.deck[j];state.deck[j]=x;}state.phase='handoff';state.turn=0;state.round=0;state.scores=[0,0];save();draw();}
-function showWord(){state.word=state.deck.pop();state.show=true;state.phase='play';draw();save();}
-function takeWord(){state.show=false;if(!state.deck.length){endTurn();return;}state.word=state.deck.pop();draw();save();}
-function endTurn(){if(tick){clearInterval(tick);tick=null;}state.turn=1-state.turn;if(state.turn===0)state.round++;if(state.round>=state.rounds){state.phase='done';save();draw();ctx.finish({won:state.scores[0]!==state.scores[1],points:Math.max(state.scores[0],state.scores[1]),lines:[{label:state.names[0],value:String(state.scores[0])},{label:state.names[1],value:String(state.scores[1])}],shareText:N[lang]+' · '+state.scores.join(' — '),onAgain:function(){state=fresh();draw();}});return;}state.seconds=60;state.phase='handoff';save();draw();}
+function refill(){state.deck=(themes[hall]||WORDS.fa).slice();for(var i=state.deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=state.deck[i];state.deck[i]=state.deck[j];state.deck[j]=x;}}
+function begin(){refill();state.phase='handoff';state.turn=0;state.round=0;state.scores=[0,0];save();draw();}
+function showWord(){if(!state.deck.length)refill();state.word=state.deck.pop();state.show=true;state.phase='play';state.deadline=Date.now()+state.seconds*1000;draw();save();}
+function takeWord(){state.show=true;if(!state.deck.length)refill();state.word=state.deck.pop();draw();save();}
+function endTurn(){if(tick){clearInterval(tick);tick=null;}state.turn=1-state.turn;if(state.turn===0)state.round++;if(state.round>=state.rounds){state.phase='done';save();draw();ctx.finish({won:state.scores[0]!==state.scores[1],points:Math.max(state.scores[0],state.scores[1]),lines:[{label:state.names[0],value:String(state.scores[0])},{label:state.names[1],value:String(state.scores[1])}],shareText:N[lang]+' · '+state.scores.join(' — '),onAgain:function(){state=fresh();draw();}});return;}state.seconds=60;state.deadline=null;state.phase='handoff';save();draw();}
 ctx.autosave(function(){return state&&state.phase!=='done'?state:{inProgress:false};});
 C.onPause(function(){if(tick){clearInterval(tick);tick=null;}save();});C.onResume(function(){if(state&&state.phase==='play')draw();});
-if(saved&&saved.phase&&saved.phase!=='done'){state=saved;draw();}else{state=fresh();draw();}
+if(saved&&(saved.hall||'all')===hall&&saved.phase&&saved.phase!=='done'){state=saved;draw();}else{state=fresh();draw();}
 })();
 </script>
 </body>

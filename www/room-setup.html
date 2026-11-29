@@ -153,7 +153,7 @@
       backgammon: [[3, 'تا ۳ امتیاز', 'First to 3'], [5, 'تا ۵ امتیاز', 'First to 5'], [7, 'تا ۷ امتیاز', 'First to 7']],
       ludo: [['quick', 'سریع · ۲ مهره', 'Quick · 2 tokens'], ['full', 'کامل · ۴ مهره', 'Full · 4 tokens']],
       snakes: [['standard', 'قانون عادی', 'Standard rules'], ['exact', 'رسیدن دقیق به ۱۰۰', 'Exact finish']],
-      pantomime: [['60', '۶۰ ثانیه برای هر نوبت', '60 seconds per turn']]
+      pantomime: [['all', 'تالار آزاد', 'Open hall'], ['nature', 'تالار طبیعت', 'Nature hall'], ['life', 'تالار زندگی', 'Everyday life hall']]
     };
     var opts = sets[gameId] || [['standard', 'عادی', 'Standard']];
     byId('settingSelect').innerHTML = '';
@@ -313,7 +313,7 @@
     var complete = room.players.every(function (p) { return !!p.name && (p.bot || p.online); });
     byId('startBtn').disabled = room.seat !== room.host || !complete || room.status !== 'waiting';
     byId('startBtn').textContent = word('شروع حکم', 'Start Hokm');
-    byId('status').textContent = room.status === 'playing' ? word('Opening the game...', 'Opening the game...') : complete ? word('هر ۴ جایگاه آماده است. می‌توانی حکم را شروع کنی.', 'All four seats are ready. You can start Hokm.') : word('جایگاه‌های خالی را با بات پر کن یا با QR از دیگران بخواه وارد شوند.', 'Choose Bot for empty seats or invite people with QR.');
+    byId('status').textContent = room.status === 'playing' ? word('در حال ورود به بازی…', 'Opening the game...') : complete ? word('هر ۴ جایگاه آماده است. می‌توانی حکم را شروع کنی.', 'All four seats are ready. You can start Hokm.') : word('جایگاه‌های خالی را با بات پر کن یا با QR از دیگران بخواه وارد شوند.', 'Choose Bot for empty seats or invite people with QR.');
     if (room.status === 'playing' && !launched) { launched = true; setTimeout(launchGame, 180); }
   }
   function receive(next) {
@@ -341,7 +341,13 @@
     byId('qrbox').appendChild(qr); byId('qrbox').appendChild(code); byId('qrbox').appendChild(hint);
     byId('shareActions').hidden = false;
     var allFilled = room.players.every(function (p) { return !!p.name; });
-    var allReady = room.players.every(function (p) { return p.bot || p.ready; });
+    if (gameId === 'pantomime') {
+      byId('botBtn').hidden = true;
+      byId('settingSelect').value = room.settings.setup || 'all';
+    }
+    var occupied = room.players.filter(function (p) { return p.name; });
+    if (gameId === 'pantomime') allFilled = occupied.length >= 2;
+    var allReady = occupied.every(function (p) { return p.bot || p.ready; });
     byId('startBtn').disabled = room.seat !== room.host || !allFilled || !allReady || room.status !== 'waiting';
     byId('status').textContent = room.status === 'playing' ? word('تالار آماده است.', 'Room is ready.') : word('منتظر آماده‌شدن بازیکنان هستیم…', 'Waiting for everyone to ready up…');
     if (room.status === 'playing' && !launched) { launched = true; setTimeout(launchGame, 180); }
@@ -406,6 +412,11 @@
       location.href = url + '?room=' + encodeURIComponent(room.code);
       return;
     }
+    if (gameId === 'pantomime') {
+      rememberRoom();
+      location.href = url + '?lobby=' + encodeURIComponent(room.code);
+      return;
+    }
     location.href = url + '?lobby=' + encodeURIComponent(room.code) + '&seat=' + room.seat + '&token=' + encodeURIComponent(token);
   }
   function leave() {
@@ -416,6 +427,13 @@
     C.boot({ sw: false }); locale = C.state.settings.lang || 'fa';
     fetch('games.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       fillGame(d); if (!game) return;
+      if (gameId === 'pantomime') {
+        byId('settingsLabel').textContent = 'موضوع تالار';
+        var local = document.createElement('button');
+        local.type = 'button'; local.className = 'rs-btn'; local.textContent = 'بازی روی یک گوشی';
+        local.onclick = function () { location.href = game.path + '?hall=' + encodeURIComponent(byId('settingSelect').value); };
+        byId('initialActions').appendChild(local);
+      }
       byId('back').addEventListener('click', leave);
       byId('createBtn').addEventListener('click', createRoom);
       byId('joinBtn').addEventListener('click', function () { joinRoom($code.value.trim().toUpperCase(), ''); });
@@ -434,7 +452,14 @@
         if (navigator.share) navigator.share({ title: game.name[locale] || game.name.en, url: url }).catch(function () {});
         else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { byId('status').textContent = word('پیوند تالار کپی شد.', 'Room link copied.'); });
       });
-      api('/api/info').then(function (info) { if (info.origin) roomOrigin = info.origin.replace(/\/$/, ''); }).catch(function () {});
+      api('/api/info').then(function (info) { if (info.origin) roomOrigin = info.origin.replace(/\/$/, ''); }).catch(function () {
+        if (gameId === 'pantomime' && !room) {
+          byId('createBtn').hidden = true;
+          byId('joinRow').hidden = true;
+          byId('slots').hidden = true;
+          byId('qrHint').textContent = 'در بازی حضوری دو تیم با یک گوشی بازی می‌کنند.';
+        }
+      });
       if (invite) {
         var stored = ''; try { stored = sessionStorage.getItem('homay.lobby.' + invite) || ''; } catch (_) {}
         if (stored) joinRoom(invite, stored);

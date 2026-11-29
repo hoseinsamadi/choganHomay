@@ -226,6 +226,35 @@ def room_public(room: dict, token: str) -> dict:
             "game": public_game, "settings": room.get("settings", {})}
 
 
+PANTOMIME_WORDS = {
+    "nature": ["پنگوئن", "زرافه", "باران", "گردباد", "پروانه", "جوجه‌تیغی", "دارکوب", "لاک‌پشت", "عنکبوت", "آتشفشان", "رعد و برق", "طاووس"],
+    "life": ["عکاسی", "نانوا", "ماهیگیری", "فضانورد", "دوچرخه‌سواری", "مسواک زدن", "آشپزی", "آتش‌نشان", "نقاشی", "چتربازی", "پیانو زدن", "خیاطی"],
+}
+
+
+def pantomime_view(lobby, seat, now):
+    game = lobby["pantomime"]
+    if game["ends"] and now >= game["ends"]:
+        game["ends"] = 0
+        game["turn"] += 1
+        lobby["version"] += 1
+    actors = game["actors"]
+    done = game["turn"] >= len(actors) * 3
+    actor = actors[game["turn"] % len(actors)]
+    return {"actor": actor, "round": min(3, 1 + game["turn"] // len(actors)),
+            "done": done, "scores": game["scores"], "seconds": max(0, int(game["ends"] - now + .999)),
+            "word": game["word"] if seat == actor and game["ends"] else ""}
+
+
+def pantomime_word(lobby):
+    game = lobby["pantomime"]
+    if not game["deck"]:
+        theme = lobby["settings"].get("setup")
+        game["deck"] = list(PANTOMIME_WORDS.get(theme, sum(PANTOMIME_WORDS.values(), [])))
+        secrets.SystemRandom().shuffle(game["deck"])
+    game["word"] = game["deck"].pop()
+
+
 def lobby_public(lobby: dict, token: str) -> dict:
     seat = next((i for i, p in enumerate(lobby["players"])
                  if p and p.get("token") == token and not p.get("bot")), -1)
@@ -237,6 +266,7 @@ def lobby_public(lobby: dict, token: str) -> dict:
     return {
         "code": lobby["code"], "game": lobby["game"], "capacity": lobby["capacity"],
         "host": lobby["host"], "seat": seat, "status": lobby["status"],
+        **({"pantomime": pantomime_view(lobby, seat, now)} if "pantomime" in lobby else {}),
         "version": lobby["version"], "settings": lobby["settings"],
         "players": [
             {"seat": i, "name": p.get("name", "ربات"), "bot": bool(p.get("bot")),
@@ -503,6 +533,8 @@ class Handler(BaseHTTPRequestHandler):
                         seat = next((i for i, p in enumerate(lobby["players"])
                                      if p and p.get("token") == token and not p.get("bot")), -1) if token else -1
                         if seat < 0:
+                            if lobby["status"] != "waiting":
+                                raise ValueError("بازی آغاز شده است.")
                             seat = next((i for i, p in enumerate(lobby["players"]) if p is None), -1)
                             if seat < 0:
                                 self.send_json(409, {"error": "همه‌ی جایگاه‌های این تالار پر است."})
@@ -525,9 +557,27 @@ class Handler(BaseHTTPRequestHandler):
                     player = lobby["players"][seat]
                     player["seen"] = now
                     lobby["touched"] = now
-                    if action == "ready":
+                    if action == "mime":
+                        if "pantomime" not in lobby:
+                            raise ValueError("بازی آغاز نشده است.")
+                        view = pantomime_view(lobby, seat, now)
+                        if view["done"] or view["actor"] != seat or body.get("version") != lobby["version"]:
+                            raise ValueError("نوبت تغییر کرده است.")
+                        game = lobby["pantomime"]
+                        move = body.get("move")
+                        if not game["ends"] and move == "begin":
+                            game["ends"] = now + 60
+                        elif game["ends"] and move in ("correct", "skip"):
+                            if move == "correct":
+                                game["scores"][game["turn"] % len(game["actors"]) % 2] += 1
+                        else:
+                            raise ValueError("حرکت نامعتبر است.")
+                        pantomime_word(lobby)
+                    elif action == "ready":
                         player["ready"] = bool(body.get("ready"))
                     elif action == "bot":
+                        if lobby["game"] == "pantomime":
+                            raise ValueError("پانتومیم با بازیکنان انسانی اجرا می‌شود.")
                         if seat != lobby["host"]:
                             raise PermissionError("فقط میزبان می‌تواند ربات اضافه کند.")
                         empty = next((i for i, p in enumerate(lobby["players"]) if p is None), -1)
@@ -546,7 +596,12 @@ class Handler(BaseHTTPRequestHandler):
                         humans = [p for p in lobby["players"] if p and not p.get("bot")]
                         if lobby["status"] != "waiting" or not humans or not all(p.get("ready") for p in humans):
                             raise ValueError("همه‌ی بازیکنان حاضر باید آماده باشند.")
-                        if any(p is None for p in lobby["players"]):
+                        if lobby["game"] == "pantomime":
+                            if len(humans) < 2:
+                                raise ValueError("حداقل دو بازیکن لازم است.")
+                            lobby["pantomime"] = {"turn": 0, "actors": [i for i,p in enumerate(lobby["players"]) if p],
+                                                 "scores": [0, 0], "deck": [], "ends": 0, "word": ""}
+                        elif any(p is None for p in lobby["players"]):
                             raise ValueError("برای هر جای خالی یک بازیکن یا ربات اضافه کن.")
                         lobby["status"] = "playing"
                     elif action == "leave":

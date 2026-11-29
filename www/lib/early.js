@@ -6,6 +6,16 @@
    COLOR_THEMES there and the [data-colors] blocks in chogan.css (a test checks all three). */
 (function (global) {
   'use strict';
+  var doc = global.document;
+  if (doc && doc.currentScript) {
+    var root = doc.documentElement;
+    root.lang = 'fa';
+    root.dir = 'rtl';
+    root.classList.add('homay-loading');
+    function reveal() { root.classList.remove('homay-loading'); }
+    global.addEventListener('load', function () { global.setTimeout(reveal, 180); }, { once: true });
+    global.setTimeout(reveal, 2400);
+  }
   var MENU_PATTERNS = ['dots', 'none', 'stripes', 'lattice', 'grid', 'waves', 'rings'];
   var COLOR_THEMES = ['default', 'paper', 'slate', 'forest', 'rose', 'contrast'];
   // The Android app draws the page under its status bar, navigation bar and camera (#1205)
