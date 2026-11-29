@@ -5,7 +5,7 @@ importScripts('./version.js');
 // APP_BUILD فقط روی نسخه‌ی گیت‌هاب پیجز هست و ورک‌فلو انتشار آن را می‌گذارد.
 // بدون آن، انتشار وب بین دو نسخه‌ی اندروید اسم کش را عوض نمی‌کرد و کاربرِ
 // برگشته فایل‌های قدیمی را از کش می‌گرفت.
-const CACHE = 'homay-brand-v' + self.APP_VERSION + (self.APP_BUILD ? '-' + self.APP_BUILD : '');
+const CACHE = 'homay-brand2-v' + self.APP_VERSION + (self.APP_BUILD ? '-' + self.APP_BUILD : '');
 
 // پوسته‌ی اپ. فهرست بازی‌ها از games.json موقع نصب خوانده می‌شود
 // تا اضافه کردن بازی جدید هیچ دستکاری‌ای در این فایل نخواهد.

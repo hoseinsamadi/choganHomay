@@ -639,7 +639,6 @@
   function viewHome() {
     var page = el('div', { class: 'ch-page ch-page--home' });
 
-    var m = C.state.settings.mascot || 'fox';
     var head = el('div', { class: 'ch-head' }, [
       el('img', { class: 'homay-seal', src: 'homay.jpg', alt: '' }),
       el('div', { class: 'ch-head__title' }, [
@@ -842,8 +841,8 @@
     sec.appendChild(box);
     page.appendChild(sec);
 
-    page.appendChild(el('div', { class: 'ch-center', style: { opacity: '.5', 'margin-top': 'var(--s-6)' } },
-      [el('div', { html: C.mascot(m, 74) })]));
+    page.appendChild(el('div', { class: 'ch-center', style: { 'margin-top': 'var(--s-6)' } },
+      [el('img', { src: 'homay.jpg', alt: 'همای گیم', width: 74, height: 74, class: 'homay-seal', style: { width: '74px' } })]));
     return page;
   }
 
