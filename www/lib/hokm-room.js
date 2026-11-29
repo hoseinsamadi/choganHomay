@@ -146,7 +146,7 @@
           panel.appendChild(players);
           var actions = C.el('div', { class: 'hk-room-actions' });
           if (room.seat === room.host) {
-            var begin = button(labels.start, function () { post('start', { target: 3 }); }, false);
+            var begin = button(labels.start, function () { post('start', { target: (room.settings && room.settings.target) || 3 }); }, false);
             begin.disabled = !room.players.every(function (p) { return p.name && p.online; });
             actions.appendChild(begin);
           }

@@ -18,8 +18,11 @@ ROOMS: dict[str, dict] = {}
 LOBBIES: dict[str, dict] = {}
 LOCK = threading.RLock()
 ROOM_TTL = 60 * 60
-WAITING_TTL = 15 * 60
+WAITING_TTL = ROOM_TTL
 LOBBY_GAMES = {"backgammon": 2, "chess": 2, "hokm": 4, "ludo": 4, "snakes": 4, "pantomime": 4}
+IRANIAN_BOT_NAMES = ["آرش", "کیان", "نیما", "سارا", "نازنین", "رها", "بهار", "سپهر",
+                     "آوا", "پارسا", "مریم", "امیر", "یاسمین", "کاوه", "ترانه", "پویا",
+                     "لیلا", "رامین", "مهسا", "کوروش", "الناز", "فرهاد", "پرستو", "شایان"]
 
 
 def rank(card: int) -> int:
@@ -156,8 +159,51 @@ def play_card(game: dict, player: int, card: int) -> None:
         game["phase"] = "handover"
 
 
+def bot_card(game: dict, seat: int) -> int:
+    """Choose a legal, low-risk card for a bot seat."""
+    options = legal(game, seat)
+    if not options:
+        raise ValueError("No legal card for bot turn.")
+    if not game["trick"]:
+        non_trumps = [card for card in options if suit(card) != game["trump"]]
+        return min(non_trumps or options, key=lambda card: (power(card), suit(card)))
+
+    best = trick_winner(game["trick"], game["trump"])
+    if team(best["seat"]) == team(seat):
+        return min(options, key=lambda card: (power(card), suit(card)))
+    winning = [card for card in options
+               if trick_winner(game["trick"] + [{"seat": seat, "card": card}], game["trump"])["seat"] == seat]
+    return min(winning or options, key=lambda card: (power(card), suit(card)))
+
+
+def run_room_bots(room: dict) -> None:
+    """Resolve bot turns until a human needs to act."""
+    game = room.get("game")
+    while game and room["status"] == "playing" and not game["done"]:
+        if game["phase"] == "trump":
+            seat = game["hakem"]
+            player = room["players"][seat]
+            if not player or not player.get("bot"):
+                return
+            hand = game["hands"][seat]
+            counts = [sum(1 for card in hand if suit(card) == s) for s in range(4)]
+            high = [sum(1 for card in hand if suit(card) == s and power(card) >= 9) for s in range(4)]
+            trump = max(range(4), key=lambda s: (counts[s], high[s], -s))
+            deal_after_trump(game, trump)
+            continue
+        if game["phase"] != "play":
+            return
+        seat = game["turn"]
+        player = room["players"][seat]
+        if not player or not player.get("bot"):
+            return
+        play_card(game, seat, bot_card(game, seat))
+        if game["done"]:
+            room["status"] = "done"
+
+
 def room_public(room: dict, token: str) -> dict:
-    seat = next((i for i, p in enumerate(room["players"]) if p and p["token"] == token), -1)
+    seat = next((i for i, p in enumerate(room["players"]) if p and p.get("token") == token), -1)
     if seat < 0:
         raise PermissionError("نشست این بازیکن معتبر نیست.")
     now = time.time()
@@ -173,10 +219,11 @@ def room_public(room: dict, token: str) -> dict:
         public_game["legal"] = legal(game, seat)
     return {"code": room["code"], "host": room["host"], "status": room["status"],
             "version": room["version"], "seat": seat,
-            "players": [{"seat": i, "name": p["name"], "online": now - p["seen"] < 10}
+            "players": [{"seat": i, "name": p["name"], "bot": bool(p.get("bot")),
+                         "online": bool(p.get("bot")) or now - p["seen"] < 10}
                         if p else {"seat": i, "name": "", "online": False}
                         for i, p in enumerate(room["players"])],
-            "game": public_game}
+            "game": public_game, "settings": room.get("settings", {})}
 
 
 def lobby_public(lobby: dict, token: str) -> dict:
@@ -521,9 +568,36 @@ class Handler(BaseHTTPRequestHandler):
                         code = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(4))
                     token = secrets.token_urlsafe(24)
                     now = time.time()
-                    room = {"code": code, "host": 0, "players": [None] * 4, "status": "waiting",
-                            "game": None, "version": 0, "created": now, "touched": now}
-                    room["players"][0] = {"token": token, "name": name, "seen": now, "online": True}
+                    requested_bots = body.get("bots", [])
+                    if not isinstance(requested_bots, list):
+                        raise ValueError("Bot seats must be a list.")
+                    players = [None] * 4
+                    players[0] = {"token": token, "name": name, "seen": now, "online": True, "bot": False}
+                    used_names = {name.casefold()}
+                    used_seats = set()
+                    for entry in requested_bots:
+                        if not isinstance(entry, dict):
+                            raise ValueError("Invalid bot seat.")
+                        bot_seat = int(entry.get("seat", -1))
+                        if bot_seat < 1 or bot_seat > 3 or bot_seat in used_seats:
+                            raise ValueError("Bot seat must be a unique seat from 2 to 4.")
+                        bot_name = " ".join(str(entry.get("name", "")).split())[:20]
+                        if not bot_name:
+                            available = [candidate for candidate in IRANIAN_BOT_NAMES
+                                         if candidate.casefold() not in used_names]
+                            if not available:
+                                raise ValueError("No unique Iranian bot name is available.")
+                            bot_name = secrets.choice(available)
+                        if bot_name.casefold() in used_names:
+                            raise ValueError("Each player and bot needs a different name.")
+                        used_names.add(bot_name.casefold())
+                        used_seats.add(bot_seat)
+                        players[bot_seat] = {"name": bot_name, "seen": now, "online": True, "bot": True}
+                    requested_settings = body.get("settings", {})
+                    target = requested_settings.get("target", 3) if isinstance(requested_settings, dict) else 3
+                    target = 7 if str(target) == "7" else 3
+                    room = {"code": code, "host": 0, "players": players, "status": "waiting",
+                            "game": None, "settings": {"target": target}, "version": 0, "created": now, "touched": now}
                     ROOMS[code] = room
                     origin = self.server.public_url or f"http://{lan_ip()}:{self.server.server_address[1]}"
                     join_url = origin.rstrip("/") + f"/games/hokm/index.html?room={code}"
@@ -536,14 +610,19 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 if action == "join":
                     token = str(body.get("token", ""))
-                    seat = next((i for i, p in enumerate(room["players"]) if p and p["token"] == token), -1) if token else -1
+                    seat = next((i for i, p in enumerate(room["players"])
+                                 if p and p.get("token") == token and not p.get("bot")), -1) if token else -1
                     if seat < 0:
                         seat = next((i for i, p in enumerate(room["players"]) if p is None), -1)
                         if seat < 0:
                             self.send_json(409, {"error": "این اتاق چهار بازیکن دارد."})
                             return
+                        if any(p and p.get("name", "").casefold() == name.casefold()
+                               for p in room["players"]):
+                            self.send_json(409, {"error": "نام بازیکن یا بات در این اتاق تکراری است."})
+                            return
                         token = secrets.token_urlsafe(24)
-                        room["players"][seat] = {"token": token, "name": name, "seen": time.time(), "online": True}
+                        room["players"][seat] = {"token": token, "name": name, "seen": time.time(), "online": True, "bot": False}
                         bump(room)
                     else:
                         update = {"seen": time.time(), "online": True}
@@ -555,7 +634,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_json(200, {"token": token, "join_url": join_url, "room": room_public(room, token)})
                     return
                 token = str(body.get("token", ""))
-                seat = next((i for i, p in enumerate(room["players"]) if p and p["token"] == token), -1)
+                seat = next((i for i, p in enumerate(room["players"])
+                             if p and p.get("token") == token and not p.get("bot")), -1)
                 if seat < 0:
                     self.send_json(403, {"error": "نشست این بازیکن معتبر نیست."})
                     return
@@ -566,10 +646,19 @@ class Handler(BaseHTTPRequestHandler):
                 if action == "start":
                     if seat != room["host"]:
                         raise PermissionError("فقط سازنده‌ی اتاق می‌تواند بازی را شروع کند.")
-                    if room["status"] != "waiting" or any(p is None or time.time() - p["seen"] > 10 for p in room["players"]):
+                    if room["status"] != "waiting" or any(
+                            p is None or (not p.get("bot") and time.time() - p["seen"] > 10)
+                            for p in room["players"]):
                         raise ValueError("برای شروع باید هر چهار بازیکن به تالار وصل باشند.")
-                    room["game"] = new_match(7 if body.get("target") == 7 else 3)
+                    target = body.get("target", room.get("settings", {}).get("target", 3))
+                    room["game"] = new_match(7 if str(target) == "7" else 3)
+                    room["settings"] = {"target": room["game"]["target"]}
                     room["status"] = "playing"
+                    run_room_bots(room)
+                elif action == "settings":
+                    if seat != room["host"] or room["status"] != "waiting":
+                        raise PermissionError("فقط میزبان می‌تواند تنظیمات تالار را تغییر دهد.")
+                    room["settings"] = {"target": 7 if str(body.get("target", 3)) == "7" else 3}
                 elif not game:
                     raise ValueError("بازی هنوز شروع نشده است.")
                 elif action == "trump":
@@ -579,20 +668,29 @@ class Handler(BaseHTTPRequestHandler):
                     if trump not in range(4):
                         raise ValueError("خال حکم نامعتبر است.")
                     deal_after_trump(game, trump)
+                    run_room_bots(room)
                 elif action == "play":
                     if game["phase"] != "play" or seat != game["turn"]:
                         raise PermissionError("الان نوبت شما نیست.")
                     play_card(game, seat, int(body.get("card", -1)))
                     if game["done"]:
                         room["status"] = "done"
+                    else:
+                        run_room_bots(room)
                 elif action == "next":
                     if game["phase"] != "handover":
                         raise ValueError("هنوز نوبت دست بعد نیست.")
                     new_hand(game)
+                    run_room_bots(room)
                 elif action == "leave":
                     room["players"][seat] = None
                     if seat == room["host"]:
-                        room["host"] = next((i for i, p in enumerate(room["players"]) if p), 0)
+                        room["host"] = next((i for i, p in enumerate(room["players"])
+                                              if p and not p.get("bot")), 0)
+                    if not any(p and not p.get("bot") for p in room["players"]):
+                        del ROOMS[code]
+                        self.send_json(200, {"ok": True})
+                        return
                     if room["status"] == "waiting":
                         room["status"] = "waiting"
                 else:

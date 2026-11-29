@@ -601,19 +601,8 @@
   // The menu's game categories, in display order; every game in games.json names one as cat (#283)
   var CATS = ['puzzle', 'board', 'cards', 'skill'];
   function catKey(c) { return 'cat' + c.charAt(0).toUpperCase() + c.slice(1); }
-  // How many people a game takes on one phone (#561): 'people' in games.json is the most
-  // that can play together; '1' lists the games for one person only, '2' and '3' the
-  // games that take at least that many
-  // Chogan Plus adds 'link' (#706): the games that play across two phones ("link": true
-  // in games.json). Players could not tell which those were. Elsewhere the Nearby link
-  // does not exist, so neither does the chip or the badge.
+  // Chogan Plus adds games that play across two phones ('link' in games.json).
   var LINK = !!(C.link && C.link.available());
-  var PEOPLE = ['all', '1', '2', '3'].concat(LINK ? ['link'] : []);
-  function peopleFit(g, p) {
-    if (p === 'link') return !!g.link;
-    var n = g.people || 1;
-    return p === 'all' || (p === '1' ? n === 1 : n >= +p);
-  }
 
   var SORTS = ['default', 'name', 'recent', 'played', 'new', 'updated'];
   var SORT_KEYS = { 'default': 'sortDefault', name: 'sortName', recent: 'sortRecent', played: 'sortPlayed', 'new': 'sortNew', updated: 'sortUpdated' };
@@ -794,15 +783,6 @@
       drawGames();
     });
     chips.classList.add('ch-seg--wrap', 'ch-cats');
-    var people = PEOPLE.indexOf(C.state.settings.gamePeople) >= 0 ? C.state.settings.gamePeople : 'all';
-    var pchips = C.ui.segmented(PEOPLE.map(function (p) { return { value: p, label: C.t(p === 'all' ? 'peopleAll' : p === 'link' ? 'peopleLink' : 'people' + p) }; }), people, function (v) {
-      people = v;
-      C.state.settings.gamePeople = v;
-      C.store.set('settings', C.state.settings);
-      drawGames();
-    });
-    pchips.classList.add('ch-seg--wrap', 'ch-cats', 'ch-people');
-    pchips.setAttribute('aria-label', C.t('peopleLabel'));
     // a search covers every category, so the chosen chip never hides a match; it is
     // not remembered, and redraws only the games so the field keeps its focus
     var query = '';
@@ -816,7 +796,6 @@
       query = searchIn.value;
       clearBtn.hidden = !query;
       chips.classList.toggle('ch-cats--off', !!fold(query));
-      pchips.classList.toggle('ch-cats--off', !!fold(query));
       drawGames();
     }
     searchIn.addEventListener('input', onSearch);
@@ -835,10 +814,8 @@
         return;
       }
       // any sort but the default is one list: headings would split it back into categories.
-      // A players filter is one too: two or three games under separate headings left
-      // rows that never filled (#862)
-      if (sort !== 'default' || (people !== 'all' && cat === 'all')) {
-        var sorted = sortGames(GAMES.filter(function (g) { return (cat === 'all' || g.cat === cat) && peopleFit(g, people); }), sort);
+      if (sort !== 'default') {
+        var sorted = sortGames(GAMES.filter(function (g) { return cat === 'all' || g.cat === cat; }), sort);
         if (!sorted.length) { box.appendChild(el('p', { class: 'ch-search__none', text: C.t('noFit') })); return; }
         var sgrid = el('div', { class: gridCls });
         sorted.forEach(function (g, i) { sgrid.appendChild(gameCard(g, i)); });
@@ -847,7 +824,7 @@
       }
       var shown = cat === 'all' ? CATS : [cat], any = false;
       shown.forEach(function (c) {
-        var list = GAMES.filter(function (g) { return g.cat === c && peopleFit(g, people); });
+        var list = GAMES.filter(function (g) { return g.cat === c; });
         if (!list.length) return;
         var grid = el('div', { class: gridCls });
         list.forEach(function (g, i) { grid.appendChild(gameCard(g, i)); });
@@ -856,7 +833,7 @@
         any = true;
       });
       // a game with no known category is still listed, never lost
-      var loose = GAMES.filter(function (g) { return CATS.indexOf(g.cat) < 0 && peopleFit(g, people); });
+      var loose = GAMES.filter(function (g) { return CATS.indexOf(g.cat) < 0; });
       if (loose.length && cat === 'all') {
         var lgrid = el('div', { class: gridCls });
         loose.forEach(function (g, i) { lgrid.appendChild(gameCard(g, i)); });
@@ -868,7 +845,6 @@
     drawGames();
     sec.appendChild(search);
     sec.appendChild(chips);
-    sec.appendChild(pchips);
     sec.appendChild(box);
     page.appendChild(sec);
 
