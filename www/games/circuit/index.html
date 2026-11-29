@@ -914,7 +914,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CircuitEng
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('← → / A D', C.t('kSteer')), kb('↓ / S / Space', C.t('kBrake')), kb('R', C.t('kAgain'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // little pictures for the tutorial: a stretch of track and a car from above
@@ -976,7 +976,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CircuitEng
   } else if (!(saved && saved.s && !saved.daily && resumeRace(saved))) {
     newRace(current());
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

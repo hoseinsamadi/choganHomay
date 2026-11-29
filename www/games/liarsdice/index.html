@@ -1038,7 +1038,7 @@ if (typeof module !== 'undefined') module.exports = LiarsDiceEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, keys)
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // rows of small dice for the tutorial: a value is a face, 0 a hidden die. The theme's
@@ -1091,7 +1091,6 @@ if (typeof module !== 'undefined') module.exports = LiarsDiceEngineFactory;
   // a bot's turn waits on a timer, which a phone may drop while the app is away
   C.onResume(schedule);
   fitSize();
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

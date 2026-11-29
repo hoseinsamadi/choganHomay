@@ -73,7 +73,6 @@ function endTurn(){if(tick){clearInterval(tick);tick=null;}state.turn=1-state.tu
 ctx.autosave(function(){return state&&state.phase!=='done'?state:{inProgress:false};});
 C.onPause(function(){if(tick){clearInterval(tick);tick=null;}save();});C.onResume(function(){if(state&&state.phase==='play')draw();});
 if(saved&&saved.phase&&saved.phase!=='done'){state=saved;draw();}else{state=fresh();draw();}
-ctx.tutorialIfNew([{title:t('tutTitle'),text:t('tutText')}]);
 })();
 </script>
 </body>

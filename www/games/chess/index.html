@@ -1795,7 +1795,7 @@ function ChessBotFactory() {
           kb('F', C.t('flipKey')), kb('U / Ctrl+Z', C.t('undoMove'))
         ])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function kb(k, what) {
@@ -1857,7 +1857,6 @@ function ChessBotFactory() {
     maybeThink();
   } else {
     newGame();
-    ctx.tutorialIfNew(TUT);
   }
 })();
 </script>

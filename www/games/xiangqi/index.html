@@ -1428,7 +1428,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XiangqiEng
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -1604,7 +1604,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = XiangqiEng
     } else {
       newGame({ level: prefs.level, mode: prefs.mode });
     }
-    ctx.tutorialIfNew(TUT);
     requestAnimationFrame(function () { render(); });
   }
 

@@ -617,7 +617,7 @@ if (typeof module !== 'undefined') module.exports = SumsEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, keys)
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // a 3×3 board for the tutorial, read left to right: st per cell 0 open, 1 ringed, 2 erased
@@ -665,7 +665,6 @@ if (typeof module !== 'undefined') module.exports = SumsEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).sums;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

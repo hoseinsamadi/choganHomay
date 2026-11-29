@@ -408,7 +408,7 @@ if (typeof module !== 'undefined') module.exports = LightsEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, keys)
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // 3×3 boards for the tutorial: which lights are on, and which one is marked as pressed
@@ -446,7 +446,6 @@ if (typeof module !== 'undefined') module.exports = LightsEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).lights;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

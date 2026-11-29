@@ -1151,7 +1151,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FreecellEn
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -1218,7 +1218,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = FreecellEn
   } else {
     start(E.pickDeal(Math.random), null);
   }
-  ctx.tutorialIfNew(TUT);
   // اندازه‌ی تخته بعد از اولین چیدمان صفحه معلوم می‌شود
   requestAnimationFrame(draw);
 })();

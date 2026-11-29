@@ -927,7 +927,7 @@ if (typeof module !== 'undefined') module.exports = CorridorEngineFactory;
           kb('← ↑ → ↓', C.t('kCursor')), kb('Space / Enter', C.t('kGo')), kb('W', C.t('kWall')), kb('R', C.t('kRotate')), kb('Esc', C.t('kDrop')), kb('U / Ctrl+Z', C.t('undoMove'))
         ])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // 5×5 corner of the board for the tutorial
@@ -956,7 +956,6 @@ if (typeof module !== 'undefined') module.exports = CorridorEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).corridor;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

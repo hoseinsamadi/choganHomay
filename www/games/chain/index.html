@@ -943,7 +943,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ChainEngin
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -983,13 +983,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ChainEngin
       var rec = C.stats.dailyOf(dailyDate).chain;
       C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec.label });
     }
-    ctx.tutorialIfNew(TUT);
   } else if (validSave(saved) && !saved.g.daily) {
     if (saved.prefs) prefs = saved.prefs;
     restore(saved.g);
   } else {
     newGame(fromPrefs());
-    ctx.tutorialIfNew(TUT);
   }
 })();
 </script>

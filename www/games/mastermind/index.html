@@ -809,7 +809,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Codebreake
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -893,7 +893,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Codebreake
       newGame(prefs.level, null);
     }
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

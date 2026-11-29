@@ -1469,7 +1469,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ShogiEngin
         ])
       ],
       actions: [
-        { label: C.t('tutT'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('ok'), kind: 'primary' }
       ]
     });
@@ -1571,7 +1571,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ShogiEngin
     } else {
       newGame({});
     }
-    ctx.tutorialIfNew(TUT);
     requestAnimationFrame(function () { render(); });
   }
 

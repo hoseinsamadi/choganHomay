@@ -1034,7 +1034,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ShelemEngi
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('↑ ↓ · Enter · P', C.t('bidKeys')), kb('← →', C.t('moveKey')), kb('Space / Enter', C.t('playKey')), kb('1 2 3 4', C.t('suitKey'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function kb(k, what) { return el('div', { class: 'ch-item' }, [el('div', { class: 'ch-item__label', text: what }), el('span', { class: 'ch-badge', text: k })]); }
@@ -1091,11 +1091,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ShelemEngi
       var rec = C.stats.dailyOf(dailyDate).shelem;
       C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
     }
-    ctx.tutorialIfNew(TUT);
   } else if (ok && !saved.s.daily) restore(saved.s);
   else {
     newMatch(prefs.level, prefs.target);
-    ctx.tutorialIfNew(TUT);
   }
 })();
 </script>

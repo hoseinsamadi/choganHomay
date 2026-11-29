@@ -801,7 +801,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SnakesEngi
         el('div', { class: 'ch-list' }, [kb('Space / R', C.t('rollKey'))])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -841,7 +841,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SnakesEngi
     restore(saved.g);
   } else {
     newGame(fromPrefs());
-    ctx.tutorialIfNew(TUT);
   }
 })();
 </script>

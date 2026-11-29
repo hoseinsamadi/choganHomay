@@ -943,7 +943,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BlockDropE
           kb('C / Shift', C.t('holdKey')), kb('P / Esc', C.t('pauseKey'))
         ])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function kb(k, what) { return el('div', { class: 'ch-item' }, [el('div', { class: 'ch-item__label', text: what }), el('span', { class: 'ch-badge', text: k })]); }
@@ -985,7 +985,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BlockDropE
   } else {
     start(prefs.mode === 'marathon' ? 'marathon' : 'sprint', null);
   }
-  ctx.tutorialIfNew(TUT);
 
   resize();
   setTimeout(resize, 30);

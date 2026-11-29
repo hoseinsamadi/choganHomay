@@ -1653,7 +1653,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HillriderE
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('→ ↑ / D W', C.t('kGas')), kb('← ↓ / A S', C.t('kBrake')), kb('R', C.t('kAgain'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function tArt(kind) {
@@ -1704,7 +1704,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = HillriderE
   } else if (!(saved && saved.s && !saved.daily && resumeRun(saved))) {
     newRun();
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

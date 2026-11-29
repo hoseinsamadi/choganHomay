@@ -651,7 +651,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SpinnerEng
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('Space', C.t('swKSpace'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function tArt(kind) {
@@ -698,7 +698,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SpinnerEng
   buildSheet();
   showStatus();
   size();
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

@@ -2716,7 +2716,7 @@ function JigsawPictures() {
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -2939,7 +2939,6 @@ function JigsawPictures() {
   } else {
     newGame(usable(prefs.count));
   }
-  ctx.tutorialIfNew(TUT);
   // the first layout can run before the page has its final height: lay out again once it settles
   setTimeout(function () { if (S && !drag) layout(); }, 60);
 })();

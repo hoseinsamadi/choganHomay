@@ -679,7 +679,7 @@ if (typeof module !== 'undefined') module.exports = AirHockeyEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('← ↑ → ↓', C.t('kMove')), kb('W A S D', C.t('kMove2'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function tArt(kind) {
@@ -710,7 +710,6 @@ if (typeof module !== 'undefined') module.exports = AirHockeyEngineFactory;
   } else if (!(saved && saved.g && !saved.g.daily && restore(saved))) {
     newGame(fromPrefs());
   }
-  ctx.tutorialIfNew(TUT);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (G) draw(); });
 })();
 </script>

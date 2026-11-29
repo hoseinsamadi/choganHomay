@@ -554,7 +554,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SlidingEng
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -682,7 +682,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SlidingEng
   } else {
     newGame(prefs.size);
   }
-  ctx.tutorialIfNew(TUT);
   // the web font changes nothing in the tray's size, but the first layout can land before the
   // board has its width: place the tiles again once everything is in
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (S) place(); });

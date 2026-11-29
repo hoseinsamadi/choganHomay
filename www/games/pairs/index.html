@@ -512,7 +512,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PairsEngin
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -601,7 +601,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PairsEngin
   } else {
     newGame(prefs.size);
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

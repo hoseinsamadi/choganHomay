@@ -602,7 +602,7 @@ if (typeof module !== 'undefined') module.exports = FiveDiceEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, keys)
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // five dice for the tutorial; kept dice are raised and filled with the game's colour.
@@ -650,7 +650,6 @@ if (typeof module !== 'undefined') module.exports = FiveDiceEngineFactory;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
   fitSize();
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

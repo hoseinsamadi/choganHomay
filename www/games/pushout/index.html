@@ -1010,7 +1010,7 @@ if (typeof module !== 'undefined') module.exports = PushOutEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('← ↑ → ↓', C.t('kCursor')), kb('Space / Enter', C.t('kGo')), kb('Esc', C.t('kClear')), kb('U / Ctrl+Z', C.t('undoMove'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // One row of pits with the edge on the right, as drawn on the board
@@ -1059,7 +1059,6 @@ if (typeof module !== 'undefined') module.exports = PushOutEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).pushout;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

@@ -858,7 +858,7 @@ if (typeof module !== 'undefined') module.exports = DominoesEngineFactory;
     C.ui.modal({
       title: C.t('help'),
       body: [el('p', { class: 'ch-dim', text: C.t('rules') }), el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }), el('div', { class: 'ch-list' }, keys)],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // a row of tiles for the tutorial: [a, b] pairs laid left to right, the last one lit
@@ -902,7 +902,6 @@ if (typeof module !== 'undefined') module.exports = DominoesEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).dominoes;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

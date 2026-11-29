@@ -796,7 +796,7 @@ if (typeof module !== 'undefined') module.exports = WaterSortEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, keys)
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // Tutorial tubes: each a list of colours from the bottom; up lifts one, arrow points
@@ -850,7 +850,6 @@ if (typeof module !== 'undefined') module.exports = WaterSortEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).watersort;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

@@ -749,7 +749,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NainJauneE
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('← →', C.t('kbCards')), kb('Enter', C.t('kbPlay'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function kb(k, what) { return el('div', { class: 'ch-item' }, [el('div', { class: 'ch-item__label', text: what }), el('span', { class: 'ch-badge', text: k })]); }
@@ -814,7 +814,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = NainJauneE
     }
   } else if (sv && !sv.daily) resume(sv);
   else newMatch(null);
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

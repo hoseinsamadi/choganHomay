@@ -1617,7 +1617,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Battleship
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -1775,10 +1775,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Battleship
       var rec = C.stats.dailyOf(dailyDate).battleship;
       C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec.label });
     }
-    ctx.tutorialIfNew(TUT);
   } else if (!(saved && restore(saved))) {
     freshPlace(prefs.level || 'medium');
-    ctx.tutorialIfNew(TUT);
   }
 })();
 </script>

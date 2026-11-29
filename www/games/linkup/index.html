@@ -778,7 +778,7 @@ if (typeof module !== 'undefined') module.exports = LinkUpEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('← ↑ → ↓', C.t('kCursor')), kb('Space / Enter', C.t('kGo')), kb('U / Ctrl+Z', C.t('undoMove'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // a 3×3 corner of the board for the tutorial
@@ -812,7 +812,6 @@ if (typeof module !== 'undefined') module.exports = LinkUpEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).linkup;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

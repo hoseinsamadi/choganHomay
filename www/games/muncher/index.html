@@ -932,7 +932,7 @@ if (typeof module !== 'undefined') module.exports = MuncherEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('← ↑ → ↓ / W A S D', C.t('kMove')), kb('R', C.t('kAgain'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // little pictures for the tutorial: a strip of maze, the muncher, a berry and beetles
@@ -995,7 +995,6 @@ if (typeof module !== 'undefined') module.exports = MuncherEngineFactory;
   } else if (!(saved && saved.s && !saved.daily && saved.s.level === prefs.level && resumeRun(saved))) {
     newRun();
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

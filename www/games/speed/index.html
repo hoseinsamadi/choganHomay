@@ -719,7 +719,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SpeedEngin
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('1–5', C.t('kbPick')), kb('←', C.t('kbLeft')), kb('→', C.t('kbRight')), kb('Enter', C.t('kbFirst'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function kb(k, what) { return el('div', { class: 'ch-item' }, [el('div', { class: 'ch-item__label', text: what }), el('span', { class: 'ch-badge', text: k })]); }
@@ -774,7 +774,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SpeedEngin
     }
   } else if (sv && !sv.daily) resume(sv);
   else newRound(null);
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

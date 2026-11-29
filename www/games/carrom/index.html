@@ -1064,7 +1064,7 @@ if (typeof module !== 'undefined') module.exports = CarromEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('A D', C.t('cmKMove')), kb('← →', C.t('cmKAim')), kb('↑ ↓', C.t('cmKPower')), kb('Space / Enter', C.t('cmKShoot'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function tArt(kind) {
@@ -1098,7 +1098,6 @@ if (typeof module !== 'undefined') module.exports = CarromEngineFactory;
   } else if (!(saved && saved.g && !saved.g.daily && restore(saved))) {
     newGame({ mode: prefs.mode, level: prefs.level });
   }
-  ctx.tutorialIfNew(TUT);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (G) draw(); });
 })();
 </script>

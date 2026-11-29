@@ -671,7 +671,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PegEngineF
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -755,7 +755,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PegEngineF
       C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec.label });
     }
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

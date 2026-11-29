@@ -894,7 +894,7 @@ if (typeof module !== 'undefined') module.exports = HoneycombEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, keys)
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // A small honeycomb of 19 cells for the tutorial: filled cells as [q, r, colour family],
@@ -956,7 +956,6 @@ if (typeof module !== 'undefined') module.exports = HoneycombEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).honeycomb;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

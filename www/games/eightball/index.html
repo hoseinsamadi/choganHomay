@@ -1346,7 +1346,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EightBallE
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -1378,12 +1378,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EightBallE
       var rec = C.stats.dailyOf(dailyDate).eightball;
       C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec.label });
     }
-    ctx.tutorialIfNew(TUT);
   } else if (validSave(saved) && saved.f.mode !== 'daily') {
     restore(saved);
   } else {
     newGame({ mode: prefs.mode, level: prefs.level });
-    ctx.tutorialIfNew(TUT);
   }
   setTimeout(function () { if (F) render(); }, 40);
 })();

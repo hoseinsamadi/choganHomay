@@ -664,7 +664,7 @@ if (typeof module !== 'undefined') module.exports = TwinLanesEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('A / ←', C.t('kLeft')), kb('L / →', C.t('kRight')), kb('Space', C.t('kGo')), kb('R', C.t('kAgain'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // little pictures for the tutorial: the road, the two cars, a star and a barrier
@@ -720,7 +720,6 @@ if (typeof module !== 'undefined') module.exports = TwinLanesEngineFactory;
   } else if (!(saved && saved.s && !saved.daily && resumeRun(saved))) {
     newRun();
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

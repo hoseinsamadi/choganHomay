@@ -926,7 +926,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GooseEngin
         el('div', { class: 'ch-list' }, [kb('Space / Enter', C.t('rollKey'))])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -963,7 +963,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GooseEngin
     restore(saved.g);
   } else {
     newGame(fromPrefs());
-    ctx.tutorialIfNew(TUT);
   }
 })();
 </script>

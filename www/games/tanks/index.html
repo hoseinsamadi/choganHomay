@@ -1283,7 +1283,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TanksEngin
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('↑ ↓ / Shift', C.t('kAngle')), kb('← → / Shift', C.t('kPower')), kb('Tab', C.t('kArm')), kb(', .', C.t('kMove')), kb('Space / Enter', C.t('kFire'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function tArt(kind) {
@@ -1317,7 +1317,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TanksEngin
   } else {
     newGame(fromPrefs());
   }
-  ctx.tutorialIfNew(TUT);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (G) draw(); });
 })();
 </script>

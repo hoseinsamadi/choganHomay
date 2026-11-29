@@ -681,7 +681,7 @@ if (typeof module !== 'undefined') module.exports = NumberDropEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, keys)
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // the bottom four rows of the board for the tutorial: blocks as [col, row from the bottom, value],
@@ -732,7 +732,6 @@ if (typeof module !== 'undefined') module.exports = NumberDropEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).numberdrop;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

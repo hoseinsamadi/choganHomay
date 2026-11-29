@@ -902,7 +902,7 @@ if (typeof module !== 'undefined') module.exports = WordfallEngineFactory;
     body.push(el('div', { class: 'ch-list' }, [kb('A–Z', C.t('kType')), kb('Esc ⌫', C.t('kDrop'))]));
     C.ui.modal({
       title: C.t('help'), body: body,
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
 
@@ -1048,7 +1048,6 @@ if (typeof module !== 'undefined') module.exports = WordfallEngineFactory;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { font = null; draw(); });
   if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { draw(); }); } catch (er) { /* old WebViews */ } }
   new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

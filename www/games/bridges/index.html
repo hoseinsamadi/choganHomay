@@ -867,7 +867,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BridgesEng
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -958,7 +958,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BridgesEng
   } else {
     newGame(prefs.size);
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

@@ -865,7 +865,7 @@ if (typeof module !== 'undefined') module.exports = SenetEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('T / Space', C.t('kThrow')), kb('← ↑ → ↓', C.t('kCursor')), kb('Space / Enter', C.t('kGo'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // small pictures in fixed colours for the three tutorial slides
@@ -923,7 +923,6 @@ if (typeof module !== 'undefined') module.exports = SenetEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).senet;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

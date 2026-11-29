@@ -865,7 +865,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GinRummyEn
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('← →', C.t('kbCards')), kb('Enter', C.t('kbPick')), kb('S', C.t('kbStock')), kb('P', C.t('kbPile')), kb('D', C.t('kbDiscard')), kb('K', C.t('kbKnock')), kb('A', C.t('kbArrange'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function kb(k, what) { return el('div', { class: 'ch-item' }, [el('div', { class: 'ch-item__label', text: what }), el('span', { class: 'ch-badge', text: k })]); }
@@ -911,7 +911,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GinRummyEn
     }
   } else if (sv && !sv.daily) resume(sv);
   else newMatch(null);
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

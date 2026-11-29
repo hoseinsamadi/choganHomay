@@ -1485,7 +1485,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GridlockEn
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -1697,10 +1697,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GridlockEn
       var rec = C.stats.dailyOf(dailyDate).gridlock;
       C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec.label });
     }
-    ctx.tutorialIfNew(TUT);
   } else {
     newGame(prog.level);
-    ctx.tutorialIfNew(TUT);
   }
   setTimeout(fit, 30);
 })();

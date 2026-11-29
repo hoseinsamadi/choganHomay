@@ -993,7 +993,7 @@ if (typeof module !== 'undefined') module.exports = FloodEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, keys)
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // tutorial boards: a 4×2 strip in the light theme's colours, cells given as
@@ -1043,7 +1043,6 @@ if (typeof module !== 'undefined') module.exports = FloodEngineFactory;
   C.onResume(function () { paused = false; renderAll(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && mode === 'play') { mode = 'paused'; ctx.save(); renderAll(); } });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { renderAll(); });
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

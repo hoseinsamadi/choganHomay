@@ -2938,6 +2938,16 @@
         else global.sessionStorage.removeItem(KEY);
       } catch (e) { /* storage blocked: fullscreen just won't carry over */ }
     }
+    Chogan.fullscreen.prefer = function () {
+      if (!Chogan.fullscreen.available()) return;
+      remember(true);
+      var b = Chogan.fullscreen.native();
+      if (b) {
+        try { b.setImmersive(true); document.dispatchEvent(new Event('fullscreenchange')); } catch (e) { /* older app */ }
+        return;
+      }
+      if (arm) arm();
+    };
     // The app keeps immersive mode itself from page to page, so nothing to carry over there
     if (!Chogan.fullscreen.available() || Chogan.fullscreen.native()) return;
     document.addEventListener('fullscreenchange', function () {
@@ -4324,6 +4334,7 @@
         if (fsBtn) bar.appendChild(fsBtn);
         document.body.className = 'ch-noscroll';
         document.body.appendChild(root);
+        Chogan.fullscreen.prefer();
         Chogan.setAccent(cfg.accent, cfg.accentSoft);
         ui.fitFallback(main);
         return ctx;

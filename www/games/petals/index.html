@@ -897,7 +897,7 @@ if (typeof module !== 'undefined') module.exports = PetalsEngineFactory;
     body.push(el('div', { class: 'ch-list' }, [kb(lang === 'hi' ? 'क–ह' : 'A–Z', C.t('kGuess')), kb('Enter', C.t('kNext'))]));
     C.ui.modal({
       title: C.t('help'), body: body,
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
 
@@ -987,7 +987,6 @@ if (typeof module !== 'undefined') module.exports = PetalsEngineFactory;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { draw(); });
   if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { draw(); }); } catch (er) { /* old WebViews */ } }
   new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

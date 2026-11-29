@@ -941,7 +941,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BowlingEng
         el('div', { class: 'ch-list' }, [kbRow('← →', C.t('moveKey')), kbRow('↑ ↓', C.t('aimKey')), kbRow('Z / X', C.t('spinKey')), kbRow('Space / Enter', C.t('throwKey'))])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -980,13 +980,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BowlingEng
       var rec = C.stats.dailyOf(dailyDate).bowling;
       C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec.label });
     }
-    ctx.tutorialIfNew(TUT);
   } else if (validSave(saved) && !saved.g.daily) {
     if (saved.prefs) prefs = saved.prefs;
     restore(saved.g);
   } else {
     newGame(fromPrefs());
-    ctx.tutorialIfNew(TUT);
   }
 })();
 </script>

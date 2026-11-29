@@ -253,19 +253,28 @@ function BackgammonEngineFactory() {
     var r = rng(mix(seed, turnNo));
     return [die(r), die(r)];
   }
+  function rollOpening(S) {
+    var r = rng(mix(S.seed, 0)), a, b, guard = 0;
+    do { a = die(r); b = die(r); } while (a === b && guard++ < 100);
+    if (a === b) b = a === 6 ? 5 : a + 1;
+    S.opening = [a, b]; S.turn = a > b ? 1 : 2;
+    S.dice = [a, b]; S.left = diceLeft(S.dice); S.rolled = true;
+    return S.dice;
+  }
+  function rollTurn(S) {
+    S.dice = rollFor(S.seed, S.turnNo);
+    S.left = diceLeft(S.dice); S.rolled = true;
+    return S.dice;
+  }
   function diceLeft(d) { return d[0] === d[1] ? [d[0], d[0], d[0], d[0]] : [d[0], d[1]]; }
 
   /* ----------------------------------------------------- وضعیت بازی */
 
   function newGame(seed) {
     var B = initial();
-    // شروع: هر طرف یک تاس، بزرگ‌تر با همان دو تاس شروع می‌کند؛ مساوی دوباره
-    var r = rng(mix(seed, 0)), a, b, guard = 0;
-    do { a = die(r); b = die(r); } while (a === b && guard++ < 100);
-    if (a === b) b = a === 6 ? 5 : a + 1;
     return {
-      seed: seed >>> 0, turnNo: 1, turn: a > b ? 1 : 2,
-      opening: [a, b], dice: [a, b], left: [a, b],
+      seed: seed >>> 0, turnNo: 1, turn: 1, rolled: false,
+      opening: [0, 0], dice: [0, 0], left: [],
       pts: B.pts, bar: B.bar, off: B.off,
       hist: [], moves: 0, winner: 0
     };
@@ -297,14 +306,13 @@ function BackgammonEngineFactory() {
     return true;
   }
 
-  function canEnd(S) { return !S.winner && legal(S).length === 0; }
+  function canEnd(S) { return !S.winner && !!S.rolled && legal(S).length === 0; }
 
   function endTurn(S) {
     if (!canEnd(S)) return false;
     S.turn = 3 - S.turn;
     S.turnNo++;
-    S.dice = rollFor(S.seed, S.turnNo);
-    S.left = diceLeft(S.dice);
+    S.dice = [0, 0]; S.left = []; S.rolled = false;
     S.hist = [];
     return true;
   }
@@ -429,6 +437,7 @@ function BackgammonEngineFactory() {
     CHECKERS: CHECKERS, initial: initial, absPoint: absPoint, own: own, opp: opp,
     count: count, pips: pips, allHome: allHome, stepsFor: stepsFor, applyStep: applyStep,
     legalSteps: legalSteps, turnPlays: turnPlays, rollFor: rollFor, diceLeft: diceLeft,
+    rollOpening: rollOpening, rollTurn: rollTurn,
     newGame: newGame, legal: legal, play: play, undo: undo, canEnd: canEnd,
     endTurn: endTurn, result: result, evaluate: evaluate, aiPlay: aiPlay, key: key
   };
@@ -458,6 +467,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
         rotateBoard: 'چرخاندن تخته', pickChecker: 'یک مهره را انتخاب کن', pickDest: 'خانه‌ی مقصد را بزن',
         pressDone: 'تاس‌ها بازی شد، «تمام» را بزن', noMoves: 'با این تاس حرکتی نیست، «تمام» را بزن',
         turnOf: 'نوبت {n}', endTurn: 'تمام', undoMove: 'برگرداندن حرکت', newMatch: 'دست تازه',
+        rollPrompt: '\u0628\u0631\u0627\u06cc \u0631\u06cc\u062e\u062a\u0646 \u062a\u0627\u0633\u060c \u062a\u0627\u0633\u200c\u0647\u0627\u06cc \u0648\u0633\u0637 \u062a\u062e\u062a\u0647 \u0631\u0627 \u0628\u0632\u0646',
         pips: 'مانده', starts: '{n} شروع می‌کند', youStart: 'تو شروع می‌کنی', openingRoll: 'تاس {a} {x} و تاس {b} {y}',
         single: 'برد ساده', gammon: 'مارس', backgammon: 'بک‌گمون', winType: 'نوع برد', borneOff: 'مهره‌ی بیرون‌رفته',
         playerWon: '{n} برد', dailyBg: 'تخته‌نرد روزانه', vsHard: 'مقابل حریف سخت',
@@ -475,6 +485,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
         rotateBoard: 'Rotate the board', pickChecker: 'Choose a checker', pickDest: 'Tap where it should go',
         pressDone: 'Dice used, tap Done', noMoves: 'No move with this roll, tap Done',
         turnOf: '{n} to play', endTurn: 'Done', undoMove: 'Undo move', newMatch: 'New game',
+        rollPrompt: 'Tap the dice in the middle to roll',
         pips: 'pips', starts: '{n} starts', youStart: 'You start', openingRoll: '{a} rolled {x}, {b} rolled {y}',
         single: 'Single game', gammon: 'Gammon', backgammon: 'Backgammon', winType: 'Win', borneOff: 'Borne off',
         playerWon: '{n} wins', dailyBg: 'Daily backgammon', vsHard: 'against the hard AI',
@@ -695,11 +706,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
   var playersRow = el('div', { class: 'bg-players ch-above' });
   var statusEl = el('div', { class: 'bg-status' });
   var undoBtn = el('button', { class: 'ch-btn ch-btn--soft', type: 'button', 'aria-label': C.t('undoMove') }, [C.icon('undo', 20)]);
-  var doneBtn = el('button', { class: 'ch-btn ch-btn--primary', type: 'button', text: C.t('endTurn') });
-  var actions = el('div', { class: 'bg-actions' }, [undoBtn, statusEl, doneBtn]);
+  var actions = el('div', { class: 'bg-actions' }, [undoBtn, statusEl]);
   var wrap = el('div', { class: 'bg-wrap ch-split' }, [boardBox, el('div', { class: 'ch-side' }, [top, playersRow, actions])]);
   undoBtn.addEventListener('click', function () { undo(); });
-  doneBtn.addEventListener('click', function () { endTurn(); });
 
   ctx.button({ icon: 'help', label: C.t('help'), onClick: showHelp });
   ctx.button({ icon: 'rotate', label: C.t('rotateBoard'), onClick: rotateBoard });
@@ -717,10 +726,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
     S.startedAt = Date.now();
     sel = null; kf = -1; lastTo = null; bfx = {};
     render();
-    fxStart('roll', {});
-    announceOpening();
     save();
-    maybeAi();
   }
 
   function announceOpening() {
@@ -1030,7 +1036,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
     var cands = human ? candidates() : [];
     return {
       pts: S.pts, bar: S.bar, off: S.off, dice: S.dice, left: S.left, turn: S.turn,
-      showDice: !S.winner, sel: sel, lastTo: lastTo, fx: fxNow(performance.now()),
+      showDice: !S.winner, rolled: !!S.rolled, sel: sel, lastTo: lastTo, fx: fxNow(performance.now()),
       dests: human && sel !== null ? destsOf(sel) : null,
       focus: human && kf >= 0 && kf < cands.length ? cands[kf] : null
     };
@@ -1101,13 +1107,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
   function refresh() {
     drawPlayers();
     var human = !busy() && !S.winner;
-    var canEnd = human && E.canEnd(S);
-    doneBtn.disabled = !canEnd;
     undoBtn.disabled = !(human && S.hist.length);
     var msg = '';
     if (S.winner) msg = '';
     else if (busy()) msg = aiPass ? C.t('rivalNoMoves') : C.t('thinking');
-    else if (canEnd) msg = S.hist.length ? C.t('pressDone') : C.t('noMoves');
+    else if (!S.rolled) msg = C.t('rollPrompt');
     else msg = sel !== null ? C.t('pickDest') : C.t('pickChecker');
     if (S.mode === '2p' && !S.winner) msg = C.t('turnOf', { n: pname(S.turn) }) + ' · ' + msg;
     statusEl.textContent = msg;
@@ -1159,8 +1163,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
   canvas.addEventListener('click', function (ev) {
     var rc = canvas.getBoundingClientRect();
     var b = toBoard(ev.clientX - rc.left, ev.clientY - rc.top, quarter(), sw, sh);
+    if (!S.rolled && !busy() && isDiceSpot(b[0], b[1])) { rollDice(); return; }
     tapTarget(targetAt(b[0], b[1]));
   });
+
+  function isDiceSpot(x, y) {
+    var G = geo(cw, ch), mid = G.x0 + G.bw / 2;
+    return y >= G.barY && y <= G.barY + G.barH && Math.abs(x - mid) <= Math.max(G.mid * 0.6, G.rh * 0.42);
+  }
+
+  function rollDice() {
+    if (!S || S.winner || S.rolled || busy()) return;
+    if (S.turnNo === 1 && !S.moves) {
+      E.rollOpening(S);
+      announceOpening();
+    } else E.rollTurn(S);
+    sel = null; kf = -1; lastTo = null;
+    fxStart('roll', {});
+    C.audio.sfx('dig');
+    if (!busy() && S.bar[S.turn] && sourcesNow().indexOf('bar') >= 0) sel = 'bar';
+    refresh();
+    save();
+    if (!busy() && E.canEnd(S)) { finishTurn(); return; }
+    maybeAi();
+  }
 
   function tapTarget(t) {
     if (!S || S.winner || busy()) return;
@@ -1199,11 +1225,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
     if (!busy() && S.bar[S.turn] && sourcesNow().indexOf('bar') >= 0) sel = 'bar';
     refresh();
     save();
+    if (byHuman && E.canEnd(S)) finishTurn();
   }
 
-  function endTurn() {
-    if (!S || S.winner || busy()) return;
-    if (!E.canEnd(S)) { C.feedback('bad'); return; }
+  function finishTurn() {
+    if (!S || S.winner || busy() || !E.canEnd(S)) return;
     E.endTurn(S);
     C.feedback('tap');
     afterRoll();
@@ -1212,9 +1238,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
   function afterRoll() {
     sel = null; kf = -1; lastTo = null;
     bfx.step = null;
-    fxStart('roll', {});
-    C.audio.sfx('dig');
-    if (!busy() && S.bar[S.turn] && sourcesNow().indexOf('bar') >= 0) sel = 'bar';
     refresh();
     save();
     maybeAi();
@@ -1226,11 +1249,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
     refresh();
     aiTimer = setTimeout(function () {
       if (!busy()) return;
+      if (!S.rolled) {
+        E.rollTurn(S);
+        fxStart('roll', {});
+        C.audio.sfx('dig');
+        refresh();
+        save();
+      }
       var plan = E.aiPlay(S, S.level);
       if (!plan.length) {
         aiPass = true;
         refresh();
-        aiTimer = setTimeout(function () { aiPass = false; finishAiTurn(); }, 1000);
+        aiTimer = setTimeout(function () { aiPass = false; finishAiTurn(); }, 1400);
         return;
       }
       var i = 0;
@@ -1240,10 +1270,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
         if (i >= plan.length) { finishAiTurn(); return; }
         doStep(plan[i++], false);
         if (S.winner) return;
-        aiTimer = setTimeout(stepOne, 520);
+        aiTimer = setTimeout(stepOne, 1350);
       };
       stepOne();
-    }, 650);
+    }, 1400);
   }
   function finishAiTurn() {
     if (!busy()) return;
@@ -1367,12 +1397,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
           kb('← ↑ → ↓', C.t('kChoose')),
           kb('Enter', C.t('kMove')),
           kb('Esc', C.t('kCancel')),
-          kb('U / Ctrl+Z', C.t('undoMove')),
-          kb('Space', C.t('kDone'))
+          kb('U / Ctrl+Z', C.t('undoMove'))
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -1383,29 +1411,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
       el('span', { class: 'ch-badge', text: k })
     ]);
   }
-
-  function tutBoard(inner) {
-    return '<svg viewBox="0 0 200 110" width="100%"><rect x="10" y="8" width="180" height="94" rx="10" fill="var(--c-surface-2)" stroke="var(--game)" stroke-width="2"/>' + inner + '</svg>';
-  }
-  var TRI = '<g fill="var(--game)"><path d="M190 14v16l-70-8z"/><path d="M190 38v16l-70-8z" opacity=".45"/><path d="M190 62v16l-70-8z"/><path d="M190 86v14l-70-7z" opacity=".45"/>' +
-    '<path d="M10 14v16l70-8z" opacity=".45"/><path d="M10 38v16l70-8z"/><path d="M10 62v16l70-8z" opacity=".45"/><path d="M10 86v14l70-7z"/></g>';
-  var W1 = 'fill="#F3E7D3" stroke="#9C7A55" stroke-width="2"', B1 = 'fill="#5B3426" stroke="#E9D6BC" stroke-width="2"';
-  var TUT = [
-    { title: C.t('tutTitle0'), text: C.t('tutText0'),
-      art: tutBoard(TRI + '<circle cx="20" cy="94" r="7" ' + W1 + '/><path d="M32 94 C 90 94, 110 22, 170 22" fill="none" stroke="var(--c-good)" stroke-width="3" stroke-dasharray="5 4"/>' +
-        '<circle cx="180" cy="22" r="7" ' + W1 + ' opacity=".5"/>') },
-    { title: C.t('tutTitle1'), text: C.t('tutText1'),
-      art: tutBoard(TRI + '<circle cx="20" cy="94" r="7" ' + W1 + '/><path d="M32 94 C 90 94, 110 22, 170 22" fill="none" stroke="var(--c-good)" stroke-width="3" stroke-dasharray="5 4"/>' +
-        '<circle cx="180" cy="22" r="7" ' + W1 + ' opacity=".5"/>') },
-    { title: C.t('tutTitle2'), text: C.t('tutText2'),
-      art: tutBoard(TRI + '<circle cx="180" cy="46" r="7" ' + B1 + '/><circle cx="166" cy="46" r="7" ' + B1 + '/>' +
-        '<circle cx="180" cy="70" r="7" ' + B1 + '/><circle cx="20" cy="70" r="7" ' + W1 + '/>' +
-        '<path d="M32 70 H 166" stroke="var(--c-good)" stroke-width="3" stroke-dasharray="5 4"/>' +
-        '<circle cx="100" cy="55" r="6" ' + B1 + '/>') },
-    { title: C.t('tutTitle3'), text: C.t('tutText3'),
-      art: tutBoard(TRI + '<circle cx="180" cy="70" r="7" ' + W1 + '/><circle cx="166" cy="70" r="7" ' + W1 + '/><circle cx="180" cy="94" r="7" ' + W1 + '/>' +
-        '<path d="M180 101 v 4" stroke="var(--c-good)" stroke-width="3"/>') }
-  ];
 
   /* -------------------------------------------------------- کیبورد */
 
@@ -1420,7 +1425,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
     if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
     var k = e.key;
     if (C.undoKey(e)) { undo(); e.preventDefault(); return; }
-    if (k === ' ') { endTurn(); e.preventDefault(); return; }
     // An unconsumed Escape goes back to the menu (#206), so only consume it when it undid a selection
     if (k === 'Escape') { if (sel !== null) e.preventDefault(); sel = null; kf = -1; refresh(); return; }
     var cands = candidates();
@@ -1463,6 +1467,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
   if (sv && validSave(sv) && (dailyDate ? sv.daily === dailyDate : !sv.daily)) {
     if (saved.prefs && !dailyDate) prefs = saved.prefs;
     S = sv;
+    // Saves made before manual dice rolls always had a live roll already.
+    if (typeof S.rolled !== 'boolean') S.rolled = true;
     S.startedAt = Date.now() - (sv.elapsed || 0);
     if (S.bar[S.turn] && !busy() && sourcesNow().indexOf('bar') >= 0) sel = 'bar';
     render();
@@ -1475,11 +1481,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
       var rec = C.stats.dailyOf(dailyDate).backgammon;
       C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec.label });
     }
-    ctx.tutorialIfNew(TUT);
   } else {
     newGame(prefs.mode || 'ai', prefs.level || 'medium');
     resize();
-    ctx.tutorialIfNew(TUT);
   }
 })();
 </script>

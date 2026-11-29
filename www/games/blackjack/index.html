@@ -523,7 +523,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BlackjackE
       title: C.t('help'),
       body: [el('p', { class: 'ch-dim', text: C.t('rules') }), el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('H', C.t('hit')), kb('S', C.t('stand')), kb('A', C.t('advice')), kb('Enter', C.t('nextHand'))])],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function art(cards, total, col) {
@@ -557,7 +557,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BlackjackE
       C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec.label });
     }
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

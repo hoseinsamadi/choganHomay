@@ -1082,7 +1082,7 @@ if (typeof module !== 'undefined') module.exports = CornersEngineFactory;
         el('div', { class: 'ch-list' }, [kb('← ↑ → ↓', C.t('kMove')), kb('R', C.t('kRotate')), kb('F', C.t('kFlip')), kb('Enter / Space', C.t('kPlace')),
           kb('Tab', C.t('kNext')), kb('U / Ctrl+Z', C.t('undoMove'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // a 7×7 corner of the board for the tutorial: orange squares carry a dot, as on the board
@@ -1119,7 +1119,6 @@ if (typeof module !== 'undefined') module.exports = CornersEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).corners;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

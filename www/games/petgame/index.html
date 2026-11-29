@@ -654,7 +654,7 @@ if (typeof module !== 'undefined') module.exports = PetEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb(C.t('pgKeys'), C.t('pgKeyWhat')), kb(C.t('pgCorners'), C.t('pgCornersWhat'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   var TUT = [{
@@ -670,7 +670,6 @@ if (typeof module !== 'undefined') module.exports = PetEngineFactory;
   draw();
   kick();
   // the first visit explains how to leave: a grown-up reads it, a pet never gets this far
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

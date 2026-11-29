@@ -979,7 +979,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BreakoutEn
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -1039,7 +1039,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = BreakoutEn
   } else {
     start(C.clamp(prefs.last | 0, 0, Math.max(0, Math.min(NLEV, prog.unlocked) - 1)), null);
   }
-  ctx.tutorialIfNew(TUT);
 
   resize();
   setTimeout(resize, 30);

@@ -968,7 +968,7 @@ if (typeof module !== 'undefined') module.exports = FootballEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('Tab', C.t('fbKPick')), kb('← →', C.t('fbKAim')), kb('↑ ↓', C.t('fbKPower')), kb('Space / Enter', C.t('fbKShoot'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function tArt(kind) {
@@ -1002,7 +1002,6 @@ if (typeof module !== 'undefined') module.exports = FootballEngineFactory;
   } else if (!(saved && saved.g && !saved.g.daily && restore(saved))) {
     newGame(fromPrefs());
   }
-  ctx.tutorialIfNew(TUT);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (G) draw(); });
 })();
 </script>

@@ -1028,7 +1028,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SpiderEngi
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -1090,7 +1090,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SpiderEngi
     start(null);
   }
   after.runs = S ? S.found.length : 0;
-  ctx.tutorialIfNew(TUT);
   requestAnimationFrame(function () { render(true); });
 })();
 </script>

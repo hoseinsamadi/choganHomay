@@ -599,7 +599,7 @@ if (typeof module !== 'undefined') module.exports = MazeEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, keys)
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // A fixed 4×4 maze for the tutorial, in the light theme's literal colours. The open
@@ -656,7 +656,6 @@ if (typeof module !== 'undefined') module.exports = MazeEngineFactory;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { draw(); });
   if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { draw(); }); } catch (er) { /* old WebViews */ } }
   new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

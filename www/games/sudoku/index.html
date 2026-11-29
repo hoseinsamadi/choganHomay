@@ -1398,7 +1398,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SudokuEngi
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), keepOpen: false, onClick: function () { ctx.showTutorial(TUT); } },
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -1587,7 +1586,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SudokuEngi
       var d2 = C.daily('sudoku', dailyDate);
       newGame(['medium', 'hard', 'expert'][d2.seed % 3], d2.rng, dailyDate);
       startTimer();
-      ctx.tutorialIfNew(TUT);
     }
   } else {
     parked = saves.killer;
@@ -1598,7 +1596,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = SudokuEngi
     if (!dailyDate && prefs.mode === 'killer') newGame(prefs.killerDifficulty || 'medium', null, null, 'killer');
     else newGame(prefs.difficulty || 'medium');
     startTimer();
-    ctx.tutorialIfNew(TUT);
   }
 })();
 </script>

@@ -920,7 +920,7 @@ if (typeof module !== 'undefined') module.exports = FourfoldEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('← ↑ → ↓', C.t('kCursor')), kb('Space / Enter', C.t('kGo')), kb('G', C.t('kGive')), kb('U / Ctrl+Z', C.t('undoMove'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // small scenes for the tutorial, drawn with the same pieces
@@ -971,7 +971,6 @@ if (typeof module !== 'undefined') module.exports = FourfoldEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).fourfold;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

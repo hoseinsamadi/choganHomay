@@ -770,7 +770,7 @@ if (typeof module !== 'undefined') module.exports = FitTenEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, keys)
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // a 6×6 corner of the board for the tutorial: filled cells as [row, col, colour family],
@@ -826,7 +826,6 @@ if (typeof module !== 'undefined') module.exports = FitTenEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).fitten;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

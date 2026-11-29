@@ -872,7 +872,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GomokuEngi
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -905,13 +905,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GomokuEngi
       var rec = C.stats.dailyOf(dailyDate).gomoku;
       C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec.label });
     }
-    ctx.tutorialIfNew(TUT);
   } else if (validSave(saved)) {
     if (saved.prefs) prefs = saved.prefs;
     restore(saved.s);
   } else {
     newGame(fromPrefs());
-    ctx.tutorialIfNew(TUT);
   }
 })();
 </script>

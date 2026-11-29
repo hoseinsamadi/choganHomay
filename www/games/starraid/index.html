@@ -1302,7 +1302,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = StarRaidEn
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('← →  /  A D', C.t('kMove')), kb('Space', C.t('kFire')), kb('Space / Enter', C.t('kGo'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function tArt(kind) {
@@ -1347,7 +1347,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = StarRaidEn
     var rec = C.stats.dailyOf(dailyDate).starraid;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
   // the stage names are drawn in the app's font, which may arrive after the first frame
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { draw(); });
 })();

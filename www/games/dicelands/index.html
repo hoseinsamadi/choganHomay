@@ -1124,7 +1124,7 @@ if (typeof module !== 'undefined') module.exports = DicelandsEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('← ↑ → ↓', C.t('kCursor')), kb('Space / Enter', C.t('kGo')), kb('E', C.t('kEnd')), kb('Esc', C.t('kCancel'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // three hexagonal regions for the tutorial: blue with stripes-free fill, orange striped
@@ -1162,7 +1162,6 @@ if (typeof module !== 'undefined') module.exports = DicelandsEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).dicelands;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

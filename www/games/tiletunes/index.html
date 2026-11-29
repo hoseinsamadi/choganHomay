@@ -620,7 +620,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TileTunesE
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('D F J K', C.t('ttLanes')), kb('1 2 3 4', C.t('ttLanes'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // a change of song or speed starts the song again; one under way asks first
@@ -728,7 +728,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = TileTunesE
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { draw(); });
   if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { draw(); }); } catch (er) { /* old WebViews */ } }
   new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

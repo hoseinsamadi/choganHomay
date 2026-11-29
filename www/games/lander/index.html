@@ -999,7 +999,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LanderEngi
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('← / A', C.t('lnKLeft')), kb('→ / D', C.t('lnKRight')), kb('↑ / W / Space', C.t('lnKThrust')), kb('R', C.t('lnKAgain'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   function tArt(kind) {
@@ -1058,7 +1058,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LanderEngi
   } else if (!(saved && !saved.daily && resumeRun(saved))) {
     newRun();
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

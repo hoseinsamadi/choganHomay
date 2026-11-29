@@ -580,7 +580,7 @@ if (typeof module !== 'undefined') module.exports = PipesEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, keys)
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // 3×3 boards for the tutorial with literal colours (the light theme's), each tile
@@ -634,7 +634,6 @@ if (typeof module !== 'undefined') module.exports = PipesEngineFactory;
   }
   // the board keeps its square through rotation and late fonts by CSS alone; nothing
   // here is measured, so there is nothing to redraw
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

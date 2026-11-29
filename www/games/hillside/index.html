@@ -1000,7 +1000,7 @@ if (typeof module !== 'undefined') module.exports = HillsideEngineFactory;
         el('h3', { style: { 'margin-top': 'var(--s-4)' }, text: C.t('keyboard') }),
         el('div', { class: 'ch-list' }, [kb('← ↑ → ↓', C.t('kCursor')), kb('Space / Enter', C.t('kGo')), kb('Esc', C.t('kEsc')), kb('U / Ctrl+Z', C.t('undoMove'))])
       ],
-      actions: [{ label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } }, { label: C.t('done'), kind: 'primary' }]
+      actions: [{ label: C.t('done'), kind: 'primary' }]
     });
   }
   // the tutorial pictures are drawn with the game's own squares and pieces
@@ -1049,7 +1049,6 @@ if (typeof module !== 'undefined') module.exports = HillsideEngineFactory;
     var rec = C.stats.dailyOf(dailyDate).hillside;
     C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec && rec.label });
   }
-  ctx.tutorialIfNew(TUT);
 })();
 </script>
 </body>

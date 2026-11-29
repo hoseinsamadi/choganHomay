@@ -1326,7 +1326,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MinesEngin
         ])
       ],
       actions: [
-        { label: C.t('tutorial'), onClick: function () { ctx.showTutorial(TUT); } },
+
         { label: C.t('done'), kind: 'primary' }
       ]
     });
@@ -1434,10 +1434,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MinesEngin
       var rec = C.stats.dailyOf(dailyDate).minesweeper;
       C.ui.toast({ icon: 'check', title: C.t('dailyDone'), sub: rec.label });
     }
-    ctx.tutorialIfNew(TUT);
   } else {
     newGame(prefs.size || 'small');
-    ctx.tutorialIfNew(TUT);
   }
 })();
 </script>
