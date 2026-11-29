@@ -643,7 +643,36 @@ class Handler(BaseHTTPRequestHandler):
                 player["seen"] = time.time()
                 player["online"] = True
                 game = room["game"]
-                if action == "start":
+                if action == "seat":
+                    if seat != room["host"] or room["status"] != "waiting":
+                        raise PermissionError("Only the host can configure seats before the game starts.")
+                    bot_seat = int(body.get("seat", -1))
+                    if bot_seat < 1 or bot_seat > 3:
+                        raise ValueError("Choose a seat from 2 to 4.")
+                    mode = str(body.get("mode", ""))
+                    current = room["players"][bot_seat]
+                    if mode == "human":
+                        if current and not current.get("bot"):
+                            raise ValueError("A human player has already joined that seat.")
+                        room["players"][bot_seat] = None
+                    elif mode == "bot":
+                        if current and not current.get("bot"):
+                            raise ValueError("A human player has already joined that seat.")
+                        bot_name = " ".join(str(body.get("name", "")).split())[:20]
+                        used_names = {p["name"].casefold() for i, p in enumerate(room["players"])
+                                      if p and i != bot_seat}
+                        if not bot_name:
+                            available = [candidate for candidate in IRANIAN_BOT_NAMES
+                                         if candidate.casefold() not in used_names]
+                            if not available:
+                                raise ValueError("No unique Iranian bot name is available.")
+                            bot_name = secrets.choice(available)
+                        if bot_name.casefold() in used_names:
+                            raise ValueError("Each player and bot needs a different name.")
+                        room["players"][bot_seat] = {"name": bot_name, "seen": now, "online": True, "bot": True}
+                    else:
+                        raise ValueError("Choose Human or Bot for that seat.")
+                elif action == "start":
                     if seat != room["host"]:
                         raise PermissionError("فقط سازنده‌ی اتاق می‌تواند بازی را شروع کند.")
                     if room["status"] != "waiting" or any(

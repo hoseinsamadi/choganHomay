@@ -73,6 +73,7 @@
         <span class="rs-avatar" id="avatar">🙂</span>
         <input class="rs-input" id="playerName" maxlength="20" autocomplete="nickname" placeholder="Player name" required>
       </label>
+      <p class="rs-faint" id="seatHint" hidden></p>
       <div class="rs-slots" id="slots"></div>
       <div class="rs-settings"><b id="settingsLabel">Game Settings</b><select class="rs-select" id="settingSelect"></select></div>
       <div class="rs-actions" id="roomActions" hidden>
@@ -128,6 +129,23 @@
     var choices = iranianNames.filter(function (name) { return used.indexOf(name.toLocaleLowerCase()) < 0 && name.toLocaleLowerCase() !== hostName; });
     return choices.length ? choices[Math.floor(Math.random() * choices.length)] : '';
   }
+  function roomBotName(seat) {
+    var used = room ? room.players.filter(function (p) { return p && p.seat !== seat; })
+      .map(function (p) { return (p.name || '').trim().toLocaleLowerCase(); }) : [];
+    var choices = iranianNames.filter(function (name) { return used.indexOf(name.toLocaleLowerCase()) < 0; });
+    return choices.length ? choices[Math.floor(Math.random() * choices.length)] : '';
+  }
+  function updateHokmSeatSummary() {
+    if (gameId !== 'hokm') return;
+    var chip = byId('hokmSeatSummary');
+    if (!chip) {
+      chip = document.createElement('span'); chip.id = 'hokmSeatSummary'; chip.className = 'rs-tag';
+      byId('tags').appendChild(chip);
+    }
+    var bots = room ? room.players.filter(function (p) { return p && p.bot; }).length :
+      Object.keys(botSeats).filter(function (seat) { return botSeats[seat].mode === 'bot'; }).length;
+    chip.textContent = (4 - bots) + ' ' + word('\u0646\u0641\u0631', 'people') + ' · ' + bots + ' ' + word('\u0631\u0628\u0627\u062a', 'bots') + ' / 4';
+  }
   function settingsOptions() {
     var sets = {
       hokm: [[3, '۳ امتیاز', '3 points'], [7, '۷ امتیاز', '7 points']],
@@ -162,7 +180,11 @@
     byId('qrHint').textContent = word('برای دیدن QR یک تالار بساز یا به تالاری بپیوند.', 'Create or join a room to show its QR code.');
     var maximum = game.people || 2, duration = ({ chess: 15, backgammon: 20, hokm: 30, ludo: 25, snakes: 15, pantomime: 15 })[gameId] || 20;
     byId('tags').innerHTML = '';
-    [word('گروهی', 'Party'), (maximum === 2 ? '2' : '2–' + maximum) + ' ' + word('بازیکن', 'players'), '~' + duration + ' ' + word('دقیقه', 'min')].forEach(function (s) { var tag = document.createElement('span'); tag.className = 'rs-tag'; tag.textContent = s; byId('tags').appendChild(tag); });
+    var playerCount = gameId === 'hokm' ? '4 ' + word('\u062c\u0627\u06cc\u06af\u0627\u0647', 'seats') : (maximum === 2 ? '2' : '2' + String.fromCharCode(0x2013) + maximum) + ' ' + word('\u0628\u0627\u0632\u06cc\u06a9\u0646', 'players');
+    [word('گروهی', 'Party'), playerCount, '~' + duration + ' ' + word('دقیقه', 'min')].forEach(function (s) { var tag = document.createElement('span'); tag.className = 'rs-tag'; tag.textContent = s; byId('tags').appendChild(tag); });
+    updateHokmSeatSummary();
+    byId('seatHint').hidden = gameId !== 'hokm';
+    byId('seatHint').textContent = word('\u062d\u06a9\u0645 \u06f4 \u062c\u0627\u06cc\u06af\u0627\u0647 \u062f\u0627\u0631\u062f. \u0628\u0631\u0627\u06cc \u0647\u0631 \u062c\u0627\u06cc\u06af\u0627\u0647 \u0646\u0641\u0631 \u06cc\u0627 \u0628\u0627\u062a \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646\u061b \u0627\u0646\u062a\u062e\u0627\u0628 \u0631\u0627 \u0642\u0628\u0644 \u0627\u0632 \u0634\u0631\u0648\u0639 \u0628\u0627\u0632\u06cc \u062a\u0639\u06cc\u06cc\u0646 \u06a9\u0646.', 'Hokm has four seats. Choose Human or Bot for each open seat before starting.');
     settingsOptions();
     $name.value = C.state.profile.name || '';
     if (invite) $code.value = invite;
@@ -207,6 +229,7 @@
       } else row.appendChild(badge);
       slots.appendChild(row);
     }
+    updateHokmSeatSummary();
   }
   function rememberRoom() {
     try {
@@ -247,8 +270,36 @@
       left.querySelector('.rs-slot__name').textContent = p.name ? (p.name + (p.seat === room.seat ? ' (' + word('تو', 'You') + ')' : '')) : (word('منتظر بازیکن', 'Waiting for player') + ' ' + (p.seat + 1));
       left.querySelector('.rs-slot__meta').textContent = p.name ? [p.seat === room.host ? word('میزبان', 'Host') : '', p.bot ? word('بات', 'Bot') : (p.ready ? word('آماده', 'Ready') : word('آماده نیست', 'Not ready'))].filter(Boolean).join(' · ') : '';
       var badge = document.createElement('span'); badge.className = 'ch-badge'; badge.textContent = p.name ? (p.bot || p.online ? word('وصل', 'Online') : word('قطع', 'Offline')) : String(p.seat + 1);
-      row.appendChild(left); row.appendChild(badge); slots.appendChild(row);
+      row.appendChild(left);
+      if (gameId === 'hokm' && room.status === 'waiting' && room.seat === room.host && p.seat > 0 && (!p.name || p.bot)) {
+        var controls = document.createElement('div'); controls.className = 'rs-slot__controls';
+        var role = document.createElement('select'); role.setAttribute('aria-label', word('\u0646\u0642\u0634\u0020\u0628\u0627\u0632\u06cc\u06a9\u0646\u0020' + (p.seat + 1), 'Player ' + (p.seat + 1) + ' type'));
+        [['human', word('\u0628\u0627\u0632\u06cc\u06a9\u0646', 'Human')], ['bot', word('\u0628\u0627\u062a', 'Bot')]].forEach(function (optionData) {
+          var option = document.createElement('option'); option.value = optionData[0]; option.textContent = optionData[1]; role.appendChild(option);
+        });
+        role.value = p.bot ? 'bot' : 'human';
+        role.addEventListener('change', function (seat, select) { return function () {
+          if (select.value === 'bot') post('seat', { seat: seat, mode: 'bot', name: roomBotName(seat) });
+          else if (room.players[seat].bot) post('seat', { seat: seat, mode: 'human' });
+        }; }(p.seat, role));
+        controls.appendChild(role);
+        if (p.bot) {
+          var botName = document.createElement('input'); botName.type = 'text'; botName.maxLength = 20; botName.value = p.name;
+          botName.placeholder = word('\u0646\u0627\u0645\u0020\u0628\u0627\u062a', 'Bot name');
+          botName.setAttribute('aria-label', word('\u0646\u0627\u0645\u0020\u0628\u0627\u062a\u0020' + (p.seat + 1), 'Bot ' + (p.seat + 1) + ' name'));
+          controls.appendChild(botName);
+          var saveBot = document.createElement('button'); saveBot.type = 'button'; saveBot.textContent = word('\u062b\u0628\u062a', 'Save');
+          saveBot.addEventListener('click', function (seat, input) { return function () { post('seat', { seat: seat, mode: 'bot', name: input.value.trim() }); }; }(p.seat, botName));
+          controls.appendChild(saveBot);
+          var randomBot = document.createElement('button'); randomBot.type = 'button'; randomBot.textContent = word('\u062a\u0635\u0627\u062f\u0641\u06cc', 'Random');
+          randomBot.addEventListener('click', function (seat) { return function () { post('seat', { seat: seat, mode: 'bot', name: roomBotName(seat) }); }; }(p.seat));
+          controls.appendChild(randomBot);
+        }
+        row.appendChild(controls);
+      } else row.appendChild(badge);
+      slots.appendChild(row);
     });
+    updateHokmSeatSummary();
     byId('qrbox').innerHTML = '';
     if (room.status === 'waiting') {
       var qr = document.createElement('img'); qr.className = 'rs-qr'; qr.alt = word('کد QR پیوستن به تالار', 'Room QR code'); qr.src = '/api/qr.svg?text=' + encodeURIComponent(roomUrl());
@@ -262,7 +313,7 @@
     var complete = room.players.every(function (p) { return !!p.name && (p.bot || p.online); });
     byId('startBtn').disabled = room.seat !== room.host || !complete || room.status !== 'waiting';
     byId('startBtn').textContent = word('شروع حکم', 'Start Hokm');
-    byId('status').textContent = room.status === 'playing' ? word('در حال ورود به بازی…', 'Opening the game…') : word('تا پیوستن همهٔ بازیکن‌ها منتظریم.', 'Waiting for all players to join…');
+    byId('status').textContent = room.status === 'playing' ? word('Opening the game...', 'Opening the game...') : complete ? word('هر ۴ جایگاه آماده است. می‌توانی حکم را شروع کنی.', 'All four seats are ready. You can start Hokm.') : word('جایگاه‌های خالی را با بات پر کن یا با QR از دیگران بخواه وارد شوند.', 'Choose Bot for empty seats or invite people with QR.');
     if (room.status === 'playing' && !launched) { launched = true; setTimeout(launchGame, 180); }
   }
   function receive(next) {
