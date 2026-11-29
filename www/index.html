@@ -690,31 +690,6 @@
     }
 
     // کارت بزرگ چالش روزانه‌ی امروز
-    var today = C.dateKey();
-    var DG = dailyGames();
-    var idx = Math.abs(C.hash32(today)) % DG.length;
-    var feat = DG[idx];
-    var done = C.stats.dailyDone(feat.id, today);
-    var heroBg = whiteBanner(feat.color);
-    var hero = el('div', {
-      class: 'ch-card ch-tap ch-enter ch-kbnav', tabindex: '0', role: 'link', 'aria-label': C.t('todayChallenge') + ' — ' + gname(feat),
-      style: { background: heroBg.from, 'background-image': 'linear-gradient(135deg, ' + heroBg.from + ' 0%, ' + heroBg.to + ' 100%)', color: '#fff', 'margin-bottom': 'var(--s-5)' },
-      onclick: function () { goGame(feat, today); }
-    }, [
-      el('div', { class: 'ch-row' }, [
-        el('div', { class: 'ch-grow' }, [
-          el('div', { class: 'ch-row', style: { gap: '6px' } }, [
-            C.icon('calendar', 18),
-            el('span', { class: 'ch-bold ch-sm', text: C.t('todayChallenge') })
-          ]),
-          el('h2', { style: { 'margin-top': '2px' }, text: gname(feat) }),
-          el('p', { class: 'ch-sm', style: { opacity: '.88' }, text: done ? C.t('dailyDone') : C.t('todayChallengeSub') })
-        ]),
-        el('div', { style: { width: '58px', height: '58px', 'border-radius': 'var(--r-md)', background: 'rgba(255,255,255,.22)', display: 'grid', 'place-items': 'center' } },
-          [done ? C.icon('check', 30) : C.icon('play', 28)])
-      ])
-    ]);
-    page.appendChild(hero);
 
     // پیش‌فرض کاشی‌های دو ستونه است؛ هجده بازی یک‌ستونه روی گوشی سه صفحه اسکرول بود (#149)
     var asList = C.state.settings.gameView === 'list';
@@ -725,21 +700,8 @@
         C.feedback('select');
         render();
       } }, [C.icon(asList ? 'grid' : 'list', 20)]);
-    // A tiny sort beside the view toggle took the place of the new-games and
-    // recently played rows: a friend found games hard to find among small icons,
-    // and the rows pushed the big tiles down (#687). The choice is remembered.
     var sort = SORTS.indexOf(C.state.settings.gameSort) >= 0 ? C.state.settings.gameSort : 'default';
-    var sortSel = el('select', { class: 'ch-sort', 'aria-label': C.t('sortLabel'), title: C.t('sortLabel') },
-      SORTS.map(function (v) { return el('option', { value: v, text: C.t(SORT_KEYS[v]) }); }));
-    sortSel.value = sort;
-    sortSel.addEventListener('change', function () {
-      sort = sortSel.value;
-      C.state.settings.gameSort = sort;
-      C.store.set('settings', C.state.settings);
-      C.feedback('select');
-      drawGames();
-    });
-    var sec = el('div', { class: 'ch-section' }, [sectionHead(C.t('allGames'), el('div', { class: 'ch-row ch-section__tools' }, [sortSel, viewBtn]))]);
+    var sec = el('div', { class: 'ch-section' }, [sectionHead(C.t('allGames'), viewBtn)]);
     // Pinning moved from a button on every tile to a long press, a right click or
     // the keyboard's menu key (#687): with the icon filling the tile there was no
     // corner left for the button. Pinned games keep their section at the top.

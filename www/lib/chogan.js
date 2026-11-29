@@ -313,6 +313,7 @@
     cardBack: 'carpet',  // carpet | termeh, shared by every card game (#181)
     cardSpeed: 'normal', // slow | normal | fast: the pace of every card game (#425)
     pinned: [],          // game ids pinned to the top of the menu, in pin order (#193)
+    gameView: 'grid',   // two-column game tiles by default
     colors: 'default',   // one of COLOR_THEMES, the app's colour theme (#875)
     pattern: 'dots'      // one of MENU_PATTERNS, the faint pattern behind the menu (#883)
   };
