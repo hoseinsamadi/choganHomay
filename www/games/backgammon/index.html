@@ -1073,11 +1073,32 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Backgammon
 
   function render() {
     top.innerHTML = '';
-    top.hidden = !S.daily;
     if (S.daily) {
       top.appendChild(el('span', { class: 'ch-badge ch-badge--accent' },
         [C.icon('calendar', 14), el('span', { text: C.t('dailyBg') + ' — ' + C.num(S.daily) })]));
       top.appendChild(el('span', { class: 'ch-badge', text: C.t('vsHard') }));
+    } else {
+      // یک انتخابگر برای حریف و سطحش: دو ردیف جدا ارتفاع تخته را می‌خورد و
+      // خانه‌ها در گوشی از هدف لمسی ۴۴ پیکسل کوچک‌تر می‌شدند
+      var cur = S.mode === '2p' ? '2p' : S.level;
+      top.appendChild(C.ui.segmented([
+        { value: 'easy', label: C.t('easy') }, { value: 'medium', label: C.t('medium') },
+        { value: 'hard', label: C.t('hard') }, { value: '2p', label: C.t('twoPlayers') }
+      ], cur, function (v) {
+        if (v === cur) return;
+        var go = function () {
+          if (v === '2p') prefs.mode = '2p'; else { prefs.mode = 'ai'; prefs.level = v; }
+          ctx.store.set('prefs', prefs);
+          newGame(prefs.mode, prefs.level);
+        };
+        // بازی را از نو می‌سازد، پس اگر دستی در جریان است اول تأیید
+        if (S.moves && !S.winner) {
+          C.ui.confirm({ title: C.t('newMatch'), body: C.t('resetWarn'), onOk: go, onCancel: function () { render(); } });
+          render();
+          return;
+        }
+        go();
+      }));
     }
     refresh();
   }
