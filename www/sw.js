@@ -76,7 +76,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || new URL(req.url).pathname.startsWith('/api/')) return;
   // ignoreSearch لازم است: منو بازی‌ها را با ?daily=YYYY-MM-DD صدا می‌زند و
   // بدون این گزینه، درخواستِ چالش روزانه هیچ‌وقت با نسخه‌ی کش‌شده جور نمی‌شد
   // و آفلاین کاربر را به منو برمی‌گرداند.
