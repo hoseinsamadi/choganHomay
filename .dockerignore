@@ -1,0 +1,15 @@
+.git
+.github
+.impeccable
+.wrangler
+android
+fastlane
+template
+worker
+tools/tests
+tools/watch
+tools/__pycache__
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db

@@ -54,6 +54,14 @@ python3 tools/lan_server.py --port 8000
 
 Open the printed **LAN** address on the host phone/computer, choose a game, then create a room. Guests scan its QR code or enter the room code. Keep all phones on the same Wi-Fi, turn off router/AP client isolation for that guest network, and allow inbound TCP port 8000 on the host's private-network firewall. Do not forward this port from the public internet. Rooms live in memory and close after one hour without activity; no account or internet service is used.
 
+The same web app and LAN rooms can run in Docker Compose. From the repository root, start it with:
+
+```bash
+docker compose up --build -d
+```
+
+Open `http://localhost:8000`. To use a different host port, create a `.env` file in the repository root with `CHOGAN_PORT=8080`. Stop it with `docker compose down`. Room state is held in memory and is lost when the container stops. For phones on the same Wi-Fi, use the host computer's LAN IP and allow the selected TCP port through its private-network firewall; do not expose the room server directly to the public internet.
+
 For a clean browser with no progress or service worker cache left over from an earlier run, use `tools/dev.sh`. It serves the same files, opens Chrome with a throwaway profile that is deleted when you close it, and never writes into `www/`. `tools/dev.sh --seed` also skips the first-run welcome and adds invented demo state.
 
 The Android version needs Gradle only — no Node, no npm, no `node_modules`:
@@ -148,6 +156,15 @@ fastlane/metadata/         متادیتای اف‌دروید، سه‌زبان�
 ```bash
 python3 -m http.server -d www 8000
 ```
+
+
+همین نسخه‌ی وب و تالارها با Docker Compose هم اجرا می‌شوند. از ریشه‌ی مخزن بزن:
+
+```bash
+docker compose up --build -d
+```
+
+بعد `http://localhost:8000` را باز کن. برای تغییر پورت میزبان، در ریشه‌ی مخزن یک فایل `.env` بساز و `CHOGAN_PORT=8080` را داخلش بنویس. برای خاموش کردن سرویس `docker compose down` را بزن. وضعیت تالارها در حافظه است و با توقف کانتینر پاک می‌شود. برای بازی با گوشی‌های روی یک وای‌فای، نشانی LAN رایانه‌ی میزبان را باز کن و پورت انتخاب‌شده را در فایروال شبکه‌ی خصوصی مجاز کن؛ سرور تالارها را مستقیم در اینترنت عمومی در دسترس نگذار.
 
 برای مرورگری بدون پیشرفت یا کش سرویس‌ورکرِ مانده از اجرای قبل، `tools/dev.sh` را بزن. همان فایل‌ها را سرو می‌کند، کروم را با پروفایل موقتی باز می‌کند که با بستنش پاک می‌شود، و چیزی داخل `www/` نمی‌نویسد. `tools/dev.sh --seed` خوشامد اولین اجرا را هم رد می‌کند و داده‌ی نمایشی ساختگی می‌گذارد.
 
